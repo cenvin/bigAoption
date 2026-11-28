@@ -13,6 +13,8 @@ METRIC_COLUMNS = [
     "return_on_avg_notional", "mdd", "return_mdd_ratio", "win_rate",
     "profit_factor", "worst_cycle", "median_entry_volume",
     "low_liquidity_cycles", "stale_fill_cycles",
+    "avg_margin", "return_on_margin", "annualized_on_margin",
+    "avg_atm_iv", "avg_iv_rank", "avg_net_delta", "underlying_pnl", "kind",
 ]
 
 
@@ -29,10 +31,16 @@ def write_result(result: Result, out_dir: Path) -> None:
     _write_csv(out_dir / "equity.csv", ["date", "equity"],
                [[d.isoformat(), round(v, 2)] for d, v in result.equity])
     _write_csv(out_dir / "cycles.csv",
-               ["ym", "open_date", "expiry", "spot", "legs", "net", "entry_volume", "stale_fill"],
+               ["ym", "open_date", "expiry", "spot", "legs", "net", "entry_volume",
+                "stale_fill", "margin", "atm_iv", "iv_rank", "net_delta",
+                "underlying_pnl", "carry_cost"],
                [[c.ym, c.open_date.isoformat(), c.expiry.isoformat(), round(c.spot, 2),
                  " & ".join(f"{l.code}:{'L' if l.side > 0 else 'S'}x{l.qty}" for l in c.legs),
-                 round(c.net, 2), c.entry_volume, c.stale_fill] for c in result.cycles])
+                 round(c.net, 2), c.entry_volume, c.stale_fill,
+                 round(c.margin, 0), round(c.atm_iv, 4) if c.atm_iv else "",
+                 round(c.iv_rank, 3) if c.iv_rank is not None else "",
+                 round(c.net_delta, 2) if c.net_delta is not None else "",
+                 round(c.underlying_pnl, 0), round(c.carry_cost, 0)] for c in result.cycles])
     lines = [
         f"# {result.name}", "",
         f"- 品种：{result.spec.get('symbol')}；类型：{result.spec.get('kind')}；"
@@ -44,16 +52,26 @@ def write_result(result: Result, out_dir: Path) -> None:
         f"收益/回撤：{m.get('return_mdd_ratio')}",
         f"- 胜率：{m.get('win_rate'):.1%}；盈亏比：{m.get('profit_factor')}；"
         f"最差单期：{m.get('worst_cycle'):,.0f} 元",
+        f"- 平均保证金占用：{m.get('avg_margin') or 0:,.0f} 元；"
+        f"收益/保证金：{m.get('return_on_margin') or '-'}；"
+        f"年化/保证金：{m.get('annualized_on_margin') or '-'}",
+        f"- 开仓时 ATM IV 均值：{(m.get('avg_atm_iv') or 0):.2%}；"
+        f"IV 分位均值：{(m.get('avg_iv_rank') or 0):.1%}；"
+        f"净 Delta（指数点）：{m.get('avg_net_delta') or '-'}",
+        f"- 指数腿盈亏（如有）：{m.get('underlying_pnl') or 0:,.0f} 元",
         f"- 开仓日成交量中位数：{m.get('median_entry_volume')} 手；"
         f"不足 100 手的期数：{m.get('low_liquidity_cycles')}",
         f"- 使用前填价格的期数：{m.get('stale_fill_cycles')}", "",
         "## 逐期盈亏", "",
-        "| 月份 | 开仓日 | 到期日 | 标的点位 | 净盈亏 | 成交量 |",
-        "| --- | --- | --- | ---: | ---: | ---: |",
+        "| 月份 | 开仓日 | 到期日 | 标的点位 | 净盈亏 | 保证金 | IV | IV分位 | 成交量 |",
+        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for c in result.cycles:
         lines.append(f"| {c.ym} | {c.open_date} | {c.expiry} | {c.spot:.0f} | "
-                     f"{c.net:,.0f} | {c.entry_volume or '-'} |")
+                     f"{c.net:,.0f} | {c.margin:,.0f} | "
+                     f"{(c.atm_iv or 0):.1%} | "
+                     f"{(c.iv_rank * 100 if c.iv_rank is not None else 0):.0f}% | "
+                     f"{c.entry_volume or '-'} |")
     (out_dir / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -66,6 +84,7 @@ def write_summary(results: list[Result], gross: dict[str, Result], out_dir: Path
         m["cost_drag"] = round(g.metrics["total"] - m["total"], 0) if g else None
         m["gross_total"] = round(g.metrics["total"], 0) if g else None
         m["name"] = r.name
+        m["kind"] = r.spec.get("kind")
         rows.append(m)
     cols = METRIC_COLUMNS + ["gross_total", "cost_drag"]
     _write_csv(out_dir / "summary.csv", cols,
@@ -75,16 +94,21 @@ def write_summary(results: list[Result], gross: dict[str, Result], out_dir: Path
     lines = [
         "# bigAoption v2 回测总览（含双边成本）", "",
         "> 所有数字均为 1 张合约、逐日盯市、双边手续费 15 元/手 + 滑点 2 点/边。"
-        "到期按指数收盘价近似行权结算价。不构成投资建议。", "",
+        "到期按指数收盘价近似行权结算价。保证金为研究近似（单腿公式 + 行权价宽度封顶），"
+        "收益/保证金仅用于横向比较。不构成投资建议。", "",
+        "> 名称带 `*` 的是套利校准策略（箱体/转换/反转换）：指数腿按现货收盘价成交、"
+        "未计期货基差，其收益不能与方向性策略直接比较，只用于检验数据与引擎。", "",
         "## 按净收益排序", "",
-        "| 策略 | 净收益 | 总收益(零成本) | 成本拖累 | 最大回撤 | 收益/回撤 | 胜率 | 期数 | 成交量中位数 |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| 策略 | 净收益 | 总收益(零成本) | 成本拖累 | 最大回撤 | 收益/回撤 | 收益/保证金 | 胜率 | 期数 | 成交量中位数 |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for row in ranked:
+        mark = "*" if row.get("kind") in {"box_spread", "conversion", "reversal"} else ""
         lines.append(
-            f"| {row['name']} | {row['total']:,.0f} | {row.get('gross_total', 0):,.0f} | "
+            f"| {row['name']}{mark} | {row['total']:,.0f} | {row.get('gross_total', 0):,.0f} | "
             f"{row.get('cost_drag', 0):,.0f} | {row['mdd']:,.0f} | "
-            f"{row.get('return_mdd_ratio') or '-'} | {row['win_rate']:.0%} | "
+            f"{row.get('return_mdd_ratio') or '-'} | "
+            f"{row.get('return_on_margin') or '-'} | {row['win_rate']:.0%} | "
             f"{row['n_cycles']} | {row.get('median_entry_volume') or '-'} |"
         )
     (out_dir / "overview.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -117,3 +141,78 @@ def write_summary(results: list[Result], gross: dict[str, Result], out_dir: Path
                 f"- 盈利策略的「后半/前半」收益中位数：**{median_ratio:.2f}x**，"
                 "说明收益高度依赖样本区间，不宜按全样本年化直接外推。", ""]
     (out_dir / "stability.md").write_text("\n".join(s_lines), encoding="utf-8")
+
+
+def write_regimes(results: list[Result], out_dir: Path) -> None:
+    """按开仓时 ATM IV 分位切分，检验"高 IV 卖方 / 低 IV 买方"是否成立。"""
+    lines = [
+        "# IV 分位分组检验", "",
+        "> 每期开仓日的 ATM IV 在最近 252 个观测中的分位（`iv_rank`）。"
+        "≥50% 记为高 IV 组，<50% 为低 IV 组。均值差为正说明该策略在高 IV 时开仓更赚钱。", "",
+        "| 策略 | 高IV期数 | 高IV均值 | 低IV期数 | 低IV均值 | 均值差 |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    diffs = []
+    for r in results:
+        hi = [c.net for c in r.cycles
+              if c.iv_rank is not None and c.iv_rank >= 0.5]
+        lo = [c.net for c in r.cycles
+              if c.iv_rank is not None and c.iv_rank < 0.5]
+        if len(hi) < 3 or len(lo) < 3:
+            continue
+        hi_m = sum(hi) / len(hi)
+        lo_m = sum(lo) / len(lo)
+        diffs.append((r.name, len(hi), hi_m, len(lo), lo_m, hi_m - lo_m))
+    for name, nh, hm, nl, lm, d in sorted(diffs, key=lambda x: -x[5]):
+        lines.append(f"| {name} | {nh} | {hm:,.0f} | {nl} | {lm:,.0f} | {d:,.0f} |")
+    ds = sorted(x[5] for x in diffs)
+    med = ds[len(ds) // 2] if ds else 0
+    lines += ["", f"- 全部策略「高IV均值 − 低IV均值」的中位数：**{med:,.0f} 元/期**。",
+              "- 若该值为正，说明样本内择时（高 IV 时开仓）确实有增量；"
+              "但分位只用到了已抓取合约的近似 ATM IV，且样本仅 36 个月，不能直接外推。", ""]
+    (out_dir / "regimes.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def write_calibration(results: list[Result], gross: dict[str, Result],
+                      out_dir: Path, multipliers: dict[str, float]) -> None:
+    """套利类策略校准：到期支付确定的组合，理论盈亏应可精确计算。"""
+    names = {"box_spread": "箱体", "conversion": "转换", "reversal": "反转换"}
+    lines = [
+        "# 套利类策略校准", "",
+        "> 箱体 / 转换 / 反转换的到期支付是确定的。若期权按同一远期定价，"
+        "**理论套利利润应为 0**；实测偏离只反映买卖价差、报价噪声与隐含融资/基差。", "",
+        "> 关键区别：**箱体不涉及指数腿**，偏离仅来自报价噪声（本报告三项里误差最小）；"
+        "转换/反转换用现货指数做对冲腿，而真实的股指期权按**期货远期价**定价。"
+        "MO 的持续偏离与 IM 长期贴水一致，不能当作无风险利润，"
+        "也不能用现货腿去执行。", "",
+        "| 策略 | 期数 | 平均误差 | 最大绝对误差 | 平均偏离(点) | 误差/名义本金 |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    detail = [["strategy", "ym", "theoretical", "actual_ex_carry", "error"]]
+    for r in results:
+        kind = r.spec.get("kind")
+        if kind not in names:
+            continue
+        g = gross.get(r.name)
+        if not g or not g.cycles:
+            continue
+        mult = multipliers.get(r.spec.get("symbol"), 100.0)
+        rows = []
+        for c in g.cycles:
+            net_ex = c.net + c.carry_cost
+            theo = 0.0
+            rows.append((c.ym, c.spot, theo, net_ex, net_ex - theo))
+            detail.append([r.name, c.ym, round(theo, 2), round(net_ex, 2),
+                           round(net_ex - theo, 2)])
+        if not rows:
+            continue
+        errs = [x[4] for x in rows]
+        avg_notional = sum(x[1] * mult for x in rows) / len(rows)
+        lines.append(
+            f"| {r.name}（{names[kind]}） | {len(rows)} | "
+            f"{sum(errs) / len(errs):,.0f} | {max(abs(e) for e in errs):,.0f} | "
+            f"{sum(errs) / len(errs) / mult:,.2f} | "
+            f"{sum(errs) / len(errs) / avg_notional:.4%} |")
+    lines += ["", "> `实际` 已剔除指数腿融资成本，仅保留成交价与结算价的影响。", ""]
+    _write_csv(out_dir / "calibration.csv", detail[0], detail[1:])
+    (out_dir / "calibration.md").write_text("\n".join(lines), encoding="utf-8")

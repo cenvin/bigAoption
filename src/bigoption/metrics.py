@@ -33,6 +33,11 @@ def compute_metrics(result: Result, initial_capital: float, multiplier: float = 
     avg_loss = statistics.mean(losses) if losses else 0.0
     notionals = [c.spot * multiplier for c in result.cycles]
     avg_notional = statistics.mean(notionals) if notionals else 0.0
+    margins = [c.margin for c in result.cycles if c.margin]
+    avg_margin = statistics.mean(margins) if margins else 0.0
+    ivs = [c.atm_iv for c in result.cycles if c.atm_iv is not None]
+    ranks = [c.iv_rank for c in result.cycles if c.iv_rank is not None]
+    deltas = [c.net_delta for c in result.cycles if c.net_delta is not None]
     return {
         "total": round(total, 0),
         "n_cycles": len(result.cycles),
@@ -51,6 +56,14 @@ def compute_metrics(result: Result, initial_capital: float, multiplier: float = 
         "best_cycle": round(max(nets), 0) if nets else 0.0,
         "daily_vol": round(vol, 0),
         "sharpe": round((total / years) / (vol * (252 ** 0.5)), 2) if vol else None,
+        "avg_margin": round(avg_margin, 0) if avg_margin else None,
+        "return_on_margin": round(total / avg_margin, 2) if avg_margin else None,
+        "annualized_on_margin": (round(total / avg_margin / years, 4)
+                                 if avg_margin else None),
+        "avg_atm_iv": round(statistics.mean(ivs), 4) if ivs else None,
+        "avg_iv_rank": round(statistics.mean(ranks), 4) if ranks else None,
+        "avg_net_delta": round(statistics.mean(deltas), 2) if deltas else None,
+        "underlying_pnl": round(sum(c.underlying_pnl for c in result.cycles), 0),
         "median_entry_volume": statistics.median(
             [c.entry_volume for c in result.cycles if c.entry_volume is not None]
         ) if any(c.entry_volume is not None for c in result.cycles) else None,

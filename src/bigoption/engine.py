@@ -4,10 +4,16 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Optional
+import math
 
 from . import data as D
+from . import vol
 from .model import (Leg, add_months, contract_code, contract_month, expiry_date,
-                    intrinsic, next_trading_day, select_strike, ym_key)
+                    intrinsic, next_trading_day, select_strike, strike_grid,
+                    ym_key)
+
+# 需要为指数腿计融资成本的无风险套利类策略（其余含指数腿的策略视为已有持仓）
+ARBITRAGE_KINDS = {"conversion", "reversal"}
 
 
 @dataclass
@@ -24,6 +30,8 @@ class Settings:
     mark_price_field: str
     strategies: list[dict] = field(default_factory=list)
     option_multipliers: dict[str, float] | None = None
+    risk_free_rate: float = 0.02
+    index_carry_rate_annual: float = 0.03
 
     @classmethod
     def from_dict(cls, raw: dict) -> "Settings":
@@ -53,6 +61,12 @@ class Cycle:
     net: float
     entry_volume: Optional[int]
     stale_fill: bool
+    margin: float = 0.0
+    atm_iv: Optional[float] = None
+    iv_rank: Optional[float] = None
+    net_delta: Optional[float] = None
+    underlying_pnl: float = 0.0
+    carry_cost: float = 0.0
 
 
 @dataclass
@@ -90,6 +104,17 @@ def _build_legs(spec: dict, product: str, spot: float, ym: str,
     def legs(*items: Optional[Leg]) -> list[Leg]:
         return [x for x in items if x is not None]
 
+    # 组合内的档位一律相对 ATM，避免"ATM 恰好是最接近的虚值档"时出现零宽度
+    grid = strike_grid(product)
+    atm_strike = select_strike(product, spot, "C", "atm")
+    ai = grid.index(atm_strike) if atm_strike in grid else None
+
+    def K(step: int) -> Optional[float]:
+        if ai is None:
+            return None
+        j = ai + step
+        return grid[j] if 0 <= j < len(grid) else None
+
     if kind == "single":
         return legs(opt(spec["cp"], pick(spec["cp"], spec["moneyness"], int(spec["tier"])))), expiry
 
@@ -110,58 +135,94 @@ def _build_legs(spec: dict, product: str, spot: float, ym: str,
         return legs(opt("C", k, s=-1), opt("C", k, s=1, target=far)), expiry
 
     if kind == "bull_call_spread":
-        return legs(opt("C", pick("C", "atm"), s=1), opt("C", pick("C", "otm", 1), s=-1)), expiry
+        return legs(opt("C", K(0), s=1), opt("C", K(1), s=-1)), expiry
 
     if kind == "bear_put_spread":
-        return legs(opt("P", pick("P", "atm"), s=1), opt("P", pick("P", "otm", 1), s=-1)), expiry
+        return legs(opt("P", K(0), s=1), opt("P", K(-1), s=-1)), expiry
 
     if kind == "bull_put_spread":
-        return legs(opt("P", pick("P", "otm", 1), s=-1), opt("P", pick("P", "otm", 2), s=1)), expiry
+        return legs(opt("P", K(-1), s=-1), opt("P", K(-2), s=1)), expiry
 
     if kind == "bear_call_spread":
-        return legs(opt("C", pick("C", "otm", 1), s=-1), opt("C", pick("C", "otm", 2), s=1)), expiry
+        return legs(opt("C", K(1), s=-1), opt("C", K(2), s=1)), expiry
 
     if kind == "long_call_butterfly":
-        return legs(opt("C", pick("C", "itm", 1), s=1),
-                    opt("C", pick("C", "atm"), s=-1, qty=2),
-                    opt("C", pick("C", "otm", 1), s=1)), expiry
+        return legs(opt("C", K(-1), s=1),
+                    opt("C", K(0), s=-1, qty=2),
+                    opt("C", K(1), s=1)), expiry
 
     if kind == "short_call_butterfly":
-        return legs(opt("C", pick("C", "itm", 1), s=-1),
-                    opt("C", pick("C", "atm"), s=1, qty=2),
-                    opt("C", pick("C", "otm", 1), s=-1)), expiry
+        return legs(opt("C", K(-1), s=-1),
+                    opt("C", K(0), s=1, qty=2),
+                    opt("C", K(1), s=-1)), expiry
 
     if kind == "iron_condor":
-        return legs(opt("P", pick("P", "otm", 1), s=-1),
-                    opt("P", pick("P", "otm", 2), s=1),
-                    opt("C", pick("C", "otm", 1), s=-1),
-                    opt("C", pick("C", "otm", 2), s=1)), expiry
+        return legs(opt("P", K(-1), s=-1),
+                    opt("P", K(-2), s=1),
+                    opt("C", K(1), s=-1),
+                    opt("C", K(2), s=1)), expiry
 
     if kind == "iron_butterfly":
-        return legs(opt("P", pick("P", "atm"), s=-1),
-                    opt("P", pick("P", "otm", 1), s=1),
-                    opt("C", pick("C", "atm"), s=-1),
-                    opt("C", pick("C", "otm", 1), s=1)), expiry
+        return legs(opt("P", K(0), s=-1),
+                    opt("P", K(-1), s=1),
+                    opt("C", K(0), s=-1),
+                    opt("C", K(1), s=1)), expiry
 
     if kind == "protective_put":
         idx = Leg(f"{product}-IDX", "IDX", 0.0, None, 1)
-        return legs(idx, opt("P", pick("P", "otm", 1), s=1)), expiry
+        return legs(idx, opt("P", K(-1), s=1)), expiry
 
     if kind == "synthetic_long":
-        return legs(opt("C", pick("C", "atm"), s=1), opt("P", pick("P", "atm"), s=-1)), expiry
+        return legs(opt("C", K(0), s=1), opt("P", K(0), s=-1)), expiry
 
     if kind == "ratio_spread":
-        return legs(opt("P", pick("P", "otm", 1), s=-1, qty=2),
-                    opt("P", pick("P", "otm", 3), s=1)), expiry
+        return legs(opt("P", K(-1), s=-1, qty=2),
+                    opt("P", K(-3), s=1)), expiry
 
     if kind == "backspread":
-        return legs(opt("C", pick("C", "atm"), s=-1),
-                    opt("C", pick("C", "otm", 1), s=1, qty=2)), expiry
+        return legs(opt("C", K(0), s=-1),
+                    opt("C", K(1), s=1, qty=2)), expiry
 
     if kind == "diagonal_spread":
         far = add_months(year, month, 1)
-        return legs(opt("C", pick("C", "atm"), s=-1),
-                    opt("C", pick("C", "otm", 1), s=1, target=far)), expiry
+        return legs(opt("C", K(0), s=-1),
+                    opt("C", K(1), s=1, target=far)), expiry
+
+    if kind == "collar":
+        # 领口：多头指数 + 买虚1 Put 保护 + 卖虚1 Call 融资
+        idx = Leg(f"{product}-IDX", "IDX", 0.0, None, 1)
+        return legs(idx,
+                    opt("P", K(-1), s=1),
+                    opt("C", K(1), s=-1)), expiry
+
+    if kind == "box_spread":
+        # 箱体：牛市认购价差 + 熊市认沽价差，到期支付恒为 (K2-K1)
+        k1, k2 = K(0), K(1)
+        if k1 is None or k2 is None or k2 <= k1:
+            return [], expiry
+        return legs(opt("C", k1, s=1), opt("C", k2, s=-1),
+                    opt("P", k2, s=1), opt("P", k1, s=-1)), expiry
+
+    if kind == "conversion":
+        # 转换：多指数 + 买 Put + 卖 Call（同一行权价），理论利润 0
+        k = K(0)
+        idx = Leg(f"{product}-IDX", "IDX", 0.0, None, 1)
+        return legs(idx, opt("P", k, s=1), opt("C", k, s=-1)), expiry
+
+    if kind == "reversal":
+        # 反转换：空指数 + 卖 Put + 买 Call（同一行权价），理论利润 0
+        k = K(0)
+        idx = Leg(f"{product}-IDX", "IDX", 0.0, None, -1)
+        return legs(idx, opt("P", k, s=-1), opt("C", k, s=1)), expiry
+
+    if kind == "jelly_roll":
+        # Jelly Roll：同价近月/次月 合成多空对调，衡量展期成本
+        far = add_months(year, month, 1)
+        k = K(0)
+        return legs(opt("C", k, s=-1),
+                    opt("P", k, s=1),
+                    opt("C", k, s=1, target=far),
+                    opt("P", k, s=-1, target=far)), expiry
 
     raise ValueError(f"未知策略类型 {kind}")
 
@@ -172,6 +233,87 @@ class Backtest:
         self.index = index
         self.options = options
         self.warnings: list[str] = []
+        self._iv_cache: dict[str, dict[date, float]] = {}
+
+    def _atm_ivs(self, product: str) -> dict[date, float]:
+        if product not in self._iv_cache:
+            self._iv_cache[product] = vol.atm_iv_series(
+                self.index[product], self.options, product, self.s.risk_free_rate)
+        return self._iv_cache[product]
+
+    def _margin(self, legs: list[Leg], fills: dict[str, float], spot: float,
+                mult: float, close_expiry: date, kind: str) -> float:
+        """保证金占用（研究口径，非交易所精确值）。
+
+        - 套利类（箱体/转换/反转换）：占用取到期最大亏损，确定支付组合接近 0。
+        - 其余：交易所卖方保证金近似，同到期同方向被保护的空腿按行权价宽度封顶；
+          指数多头/空头按 15% 名义价值计占用，被指数覆盖的卖出期权不再重复计。
+        """
+        s = self.s
+        base = spot * mult * s.short_margin_rate
+
+        def pnl_at(st: float) -> float:
+            total = 0.0
+            for leg in legs:
+                if leg.cp == "IDX":
+                    total += (st - fills.get(leg.code, spot)) * mult * leg.side * leg.qty
+                elif leg.expiry is not None and leg.expiry <= close_expiry:
+                    total += ((intrinsic(leg.cp, leg.strike, st)
+                               - fills.get(leg.code, 0.0))
+                              * mult * leg.side * leg.qty)
+            return total
+
+        grid = [spot * i / 100.0 for i in range(0, 201)]
+        max_loss = max(0.0, -min(pnl_at(st) for st in grid))
+        if kind in ARBITRAGE_KINDS or kind == "box_spread":
+            return max_loss
+
+        holds_index = any(l.cp == "IDX" for l in legs)
+        expiring = [l for l in legs
+                    if l.cp in ("C", "P")
+                    and l.expiry is not None and l.expiry <= close_expiry]
+
+        if not holds_index:
+            # 无指数腿：风险有界（两翼都不亏）用到期最大亏损，否则用交易所保证金。
+            # 空头 put 的到期斜率 +1（S→0 亏损扩大），空头 call 的斜率 -1（S→∞ 亏损扩大）。
+            slope_low = -sum(l.side * l.qty for l in expiring if l.cp == "P")
+            slope_high = sum(l.side * l.qty for l in expiring if l.cp == "C")
+            if slope_low <= 0 and slope_high >= 0:
+                return max_loss
+
+        exchange = 0.0
+        long_qty = {id(l): l.qty for l in legs
+                    if l.side > 0 and l.cp in ("C", "P")}
+        for leg in legs:
+            if leg.cp == "IDX":
+                exchange += base * abs(leg.qty)
+                continue
+            if leg.side >= 0:
+                continue
+            if holds_index:
+                continue  # 已被指数腿覆盖
+            otm = (max(leg.strike - spot, 0.0) if leg.cp == "C"
+                   else max(spot - leg.strike, 0.0))
+            per = (fills.get(leg.code, 0.0) * mult
+                   + max(base - otm * mult, base * 0.5))
+            need = leg.qty
+            capped = 0.0
+            for lng in legs:
+                if need <= 0:
+                    break
+                if lng.side <= 0 or lng.cp != leg.cp or lng.expiry != leg.expiry:
+                    continue
+                protective = ((leg.cp == "C" and lng.strike > leg.strike)
+                              or (leg.cp == "P" and lng.strike < leg.strike))
+                avail = long_qty.get(id(lng), 0)
+                if not protective or avail <= 0:
+                    continue
+                use = min(need, avail)
+                capped += abs(leg.strike - lng.strike) * mult * use
+                long_qty[id(lng)] = avail - use
+                need -= use
+            exchange += capped + per * need
+        return exchange
 
     def run(self, spec: dict) -> Result:
         s = self.s
@@ -206,13 +348,13 @@ class Backtest:
                 y, m = ty, tm
                 continue
 
-            entries: list[tuple[Leg, float]] = []
+            entries: list[tuple[Leg, float, float]] = []  # (腿, 成交价, 市场价)
             volumes: list[int] = []
             stale = False
             ok = True
             for leg in legs:
                 if leg.cp == "IDX":
-                    entries.append((leg, spot))
+                    entries.append((leg, spot, spot))
                     continue
                 series = self.options.get((product, leg.code))
                 if not series:
@@ -227,13 +369,46 @@ class Backtest:
                 stale = stale or used_prior
                 slip = s.slippage_points_per_side
                 adj = price + slip * leg.side
-                entries.append((leg, adj))
-                vol = series[od].get("volume") if od in series else None
-                if vol is not None:
-                    volumes.append(int(vol))
+                entries.append((leg, adj, price))
+                vol_today = series[od].get("volume") if od in series else None
+                if vol_today is not None:
+                    volumes.append(int(vol_today))
             if not ok:
                 y, m = ty, tm
                 continue
+
+            fills = {leg.code: px for leg, _, px in entries}
+            margin = self._margin(legs, fills, spot, mult, close_expiry,
+                                  spec["kind"])
+
+            # 开仓时的波动率/Delta 快照（用于 IV 分位与风险敞口分析）
+            atm_iv = self._atm_ivs(product).get(od)
+            iv_rank = (vol.iv_rank(self._atm_ivs(product), od, atm_iv)
+                       if atm_iv is not None else None)
+            net_delta = 0.0
+            for leg, _, mkt in entries:
+                if leg.cp == "IDX":
+                    net_delta += leg.side * leg.qty
+                    continue
+                if leg.expiry is None:
+                    continue
+                T = (leg.expiry - od).days / 365.0
+                F = spot * math.exp(s.risk_free_rate * T)
+                iv = vol.implied_vol(leg.cp, mkt, F, leg.strike, T,
+                                     s.risk_free_rate)
+                if iv is None:
+                    iv = atm_iv
+                if iv is None:
+                    continue
+                net_delta += (vol.delta(leg.cp, F, leg.strike, T, iv,
+                                        s.risk_free_rate)
+                              * leg.side * leg.qty)
+
+            # 套利类策略为指数腿计融资成本（其余指数腿视为已有持仓）
+            carry_cost = 0.0
+            if spec["kind"] in ARBITRAGE_KINDS and any(l.cp == "IDX" for l in legs):
+                days = (close_expiry - od).days
+                carry_cost = spot * mult * s.index_carry_rate_annual * days / 365.0
 
             # 开仓费用
             realized -= s.fee_per_contract_per_side * sum(leg.qty for leg in legs)
@@ -242,7 +417,7 @@ class Backtest:
             mark_dates = [d for d in tdays if od <= d <= close_expiry]
             for d in mark_dates:
                 fl = 0.0
-                for leg, entry_price in entries:
+                for leg, entry_price, _ in entries:
                     if leg.cp == "IDX":
                         mark = float(index_bars[d]["close"])
                     else:
@@ -250,6 +425,9 @@ class Backtest:
                         mark, _ = D.price_on(mark_series, d, s.mark_price_field)
                         mark = mark if mark is not None else entry_price
                     fl += (mark - entry_price) * mult * leg.side * leg.qty
+                if carry_cost:
+                    elapsed = (d - od).days
+                    fl -= carry_cost * min(elapsed / max((close_expiry - od).days, 1), 1.0)
                 eq = realized + fl
                 if equity and equity[-1][0] == d:
                     equity[-1] = (d, eq)
@@ -260,7 +438,8 @@ class Backtest:
             final_bar = index_bars[close_expiry]
             settle_spot = _index_settle(final_bar, s.settle_price_mode)
             net_this = 0.0
-            for leg, entry_price in entries:
+            underlying_pnl = 0.0
+            for leg, entry_price, _ in entries:
                 if leg.expiry is not None and leg.expiry <= close_expiry and leg.cp != "IDX":
                     exit_price = intrinsic(leg.cp, leg.strike, settle_spot)
                 elif leg.cp == "IDX":
@@ -272,11 +451,17 @@ class Backtest:
                     slip = s.slippage_points_per_side
                     exit_price = raw - slip * leg.side
                 pnl = (exit_price - entry_price) * mult * leg.side * leg.qty
+                if leg.cp == "IDX":
+                    underlying_pnl += pnl
                 realized += pnl
                 net_this += pnl
                 exit_fee = s.fee_per_contract_per_side * leg.qty
                 realized -= exit_fee
                 net_this -= exit_fee
+
+            if carry_cost:
+                realized -= carry_cost
+                net_this -= carry_cost
 
             if equity and equity[-1][0] == close_expiry:
                 equity[-1] = (close_expiry, realized)
@@ -287,7 +472,9 @@ class Backtest:
                 strategy=spec["name"], symbol=product, ym=targ, open_date=od,
                 expiry=close_expiry, spot=spot, legs=legs, net=net_this,
                 entry_volume=sorted(volumes)[len(volumes) // 2] if volumes else None,
-                stale_fill=stale,
+                stale_fill=stale, margin=margin, atm_iv=atm_iv, iv_rank=iv_rank,
+                net_delta=net_delta, underlying_pnl=underlying_pnl,
+                carry_cost=carry_cost,
             ))
             y, m = ty, tm
 

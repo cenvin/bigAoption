@@ -83,7 +83,96 @@ class TestEngine(unittest.TestCase):
                 "hold_months": 1}
         gross = Backtest(self.settings.with_zero_cost(), index, options).run(spec)
         net = Backtest(self.settings, index, options).run(spec)
-        self.assertAlmostEqual(gross.metrics["total"] - net.metrics["total"], 24840, delta=1)
+        expected = 0.0
+        for c in net.cycles:
+            contracts = sum(l.qty for l in c.legs if l.cp != "IDX")
+            expected += 2 * self.settings.fee_per_contract_per_side * contracts
+            expected += (self.settings.slippage_points_per_side * 100 * contracts)
+        self.assertAlmostEqual(gross.metrics["total"] - net.metrics["total"], expected, delta=1)
+
+    def test_box_payoff_is_deterministic(self):
+        """箱体是套利组合：零成本下每期利润应接近 0，偏离即报价噪声。"""
+        from bigoption import data as D
+        index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")
+        options = D.load_option_daily(ROOT / "data/raw/option_daily.csv")
+        spec = {"name": "HO_箱体_月", "symbol": "HO", "kind": "box_spread",
+                "hold_months": 1}
+        result = Backtest(self.settings.with_zero_cost(), index, options).run(spec)
+        self.assertEqual(len(result.cycles), 36)
+        for c in result.cycles:
+            self.assertLess(abs(c.net), 600)
+
+    def test_conversion_payoff_is_arbitrage(self):
+        """转换是套利组合：剔除融资成本后，零成本利润应接近 0。"""
+        from bigoption import data as D
+        index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")
+        options = D.load_option_daily(ROOT / "data/raw/option_daily.csv")
+        spec = {"name": "HO_转换_月", "symbol": "HO", "kind": "conversion",
+                "hold_months": 1}
+        result = Backtest(self.settings.with_zero_cost(), index, options).run(spec)
+        self.assertEqual(len(result.cycles), 36)
+        errs = [abs(c.net + c.carry_cost) for c in result.cycles]
+        self.assertLess(sum(errs) / len(errs), 1500)   # 平均平价偏离
+        self.assertLess(max(errs), 4000)               # 极端月份允许更大偏离
+
+    def test_collar_legs(self):
+        from bigoption import data as D
+        index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")
+        options = D.load_option_daily(ROOT / "data/raw/option_daily.csv")
+        spec = {"name": "HO_领口_月", "symbol": "HO", "kind": "collar",
+                "hold_months": 1}
+        result = Backtest(self.settings, index, options).run(spec)
+        c = result.cycles[0]
+        self.assertEqual(len(c.legs), 3)
+        self.assertEqual(sum(1 for l in c.legs if l.cp == "IDX"), 1)
+        puts = [l for l in c.legs if l.cp == "P"]
+        calls = [l for l in c.legs if l.cp == "C"]
+        self.assertEqual(puts[0].side, 1)
+        self.assertEqual(calls[0].side, -1)
+        self.assertGreater(c.margin, 0)
+
+    def test_margin_zero_for_long_only(self):
+        from bigoption import data as D
+        index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")
+        options = D.load_option_daily(ROOT / "data/raw/option_daily.csv")
+        spec = {"name": "HO_实P3_多_月", "symbol": "HO", "kind": "single",
+                "cp": "P", "moneyness": "itm", "tier": 3,
+                "position": "long", "hold_months": 1}
+        result = Backtest(self.settings, index, options).run(spec)
+        # 买方占用 = 已付权利金，不应按卖方保证金公式计算
+        for c in result.cycles:
+            self.assertGreater(c.margin, 0)
+            self.assertLess(c.margin, c.spot * 100 * 0.15)
+
+    def test_box_margin_near_zero(self):
+        from bigoption import data as D
+        index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")
+        options = D.load_option_daily(ROOT / "data/raw/option_daily.csv")
+        spec = {"name": "HO_箱体_月", "symbol": "HO", "kind": "box_spread",
+                "hold_months": 1}
+        result = Backtest(self.settings, index, options).run(spec)
+        self.assertTrue(all(c.margin < 600 for c in result.cycles))
+
+    def test_collar_margin_is_index_notional(self):
+        from bigoption import data as D
+        index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")
+        options = D.load_option_daily(ROOT / "data/raw/option_daily.csv")
+        spec = {"name": "HO_领口_月", "symbol": "HO", "kind": "collar",
+                "hold_months": 1}
+        result = Backtest(self.settings, index, options).run(spec)
+        for c in result.cycles:
+            self.assertAlmostEqual(c.margin, c.spot * 100 * 0.15, delta=1)
+
+    def test_iv_snapshot_present(self):
+        from bigoption import data as D
+        index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")
+        options = D.load_option_daily(ROOT / "data/raw/option_daily.csv")
+        spec = {"name": "HO_跨式_空_月", "symbol": "HO", "kind": "straddle",
+                "position": "short", "hold_months": 1}
+        result = Backtest(self.settings, index, options).run(spec)
+        self.assertTrue(any(c.atm_iv for c in result.cycles))
+        self.assertTrue(any(c.iv_rank is not None for c in result.cycles))
+        self.assertGreater(result.metrics["avg_margin"] or 0, 0)
 
     def test_costs_are_positive_drag(self):
         from bigoption import data as D

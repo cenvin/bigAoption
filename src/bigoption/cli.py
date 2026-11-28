@@ -7,7 +7,8 @@ from pathlib import Path
 
 from . import data as D
 from .engine import Backtest, Settings
-from .report import write_result, write_summary
+from .report import (write_calibration, write_regimes, write_result,
+                     write_summary)
 
 
 def cmd_backtest(args: argparse.Namespace) -> None:
@@ -17,6 +18,8 @@ def cmd_backtest(args: argparse.Namespace) -> None:
         settings.fee_per_contract_per_side = args.fee
     if args.slippage is not None:
         settings.slippage_points_per_side = args.slippage
+    if args.index_carry is not None:
+        settings.index_carry_rate_annual = args.index_carry
     index = D.load_index_daily(args.index)
     options = D.load_option_daily(args.options)
     engine = Backtest(settings, index, options)
@@ -30,6 +33,8 @@ def cmd_backtest(args: argparse.Namespace) -> None:
         gross[result.name] = gross_engine.run(spec)
         write_result(result, out / result.name)
     write_summary(results, gross, out)
+    write_regimes(results, out)
+    write_calibration(results, gross, out, settings.option_multipliers or {})
     print(f"已完成 {len(results)} 个策略，输出目录: {out}")
     if engine.warnings:
         print(f"警告 {len(engine.warnings)} 条，前 5 条：")
@@ -55,6 +60,8 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--output", default="reports_v2")
     b.add_argument("--fee", type=float, default=None, help="覆盖每手每边手续费")
     b.add_argument("--slippage", type=float, default=None, help="覆盖每边滑点（点）")
+    b.add_argument("--index-carry", type=float, default=None,
+                   help="覆盖指数腿年化融资成本（仅套利类策略，默认 0.03）")
     b.set_defaults(func=cmd_backtest)
 
     a = sub.add_parser("audit", help="数据质量审计")

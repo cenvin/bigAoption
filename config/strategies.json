@@ -908,11 +908,103 @@
       "symbol": "MO",
       "kind": "diagonal_spread",
       "hold_months": 1
+    },
+    {
+      "name": "HO_领口_月",
+      "symbol": "HO",
+      "kind": "collar",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_箱体_月",
+      "symbol": "HO",
+      "kind": "box_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_转换_月",
+      "symbol": "HO",
+      "kind": "conversion",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_反转换_月",
+      "symbol": "HO",
+      "kind": "reversal",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_JellyRoll_月",
+      "symbol": "HO",
+      "kind": "jelly_roll",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_领口_月",
+      "symbol": "IO",
+      "kind": "collar",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_箱体_月",
+      "symbol": "IO",
+      "kind": "box_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_转换_月",
+      "symbol": "IO",
+      "kind": "conversion",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_反转换_月",
+      "symbol": "IO",
+      "kind": "reversal",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_JellyRoll_月",
+      "symbol": "IO",
+      "kind": "jelly_roll",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_领口_月",
+      "symbol": "MO",
+      "kind": "collar",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_箱体_月",
+      "symbol": "MO",
+      "kind": "box_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_转换_月",
+      "symbol": "MO",
+      "kind": "conversion",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_反转换_月",
+      "symbol": "MO",
+      "kind": "reversal",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_JellyRoll_月",
+      "symbol": "MO",
+      "kind": "jelly_roll",
+      "hold_months": 1
     }
   ],
   "option_multipliers": {
     "HO": 100,
     "IO": 100,
     "MO": 100
-  }
+  },
+  "risk_free_rate": 0.02,
+  "index_carry_rate_annual": 0.03
 }
