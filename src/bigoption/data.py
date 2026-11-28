@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import csv
+import hashlib
+import json
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -89,10 +91,18 @@ def audit(index: dict, options: dict) -> dict:
     stale = 0
     missing_days = 0
     volumes: list[int] = []
+    trading_days = {d for bars in index.values() for d in bars}
     for series in options.values():
+        days = sorted(series)
         for bar in series.values():
+            if bar.get("close") is None:
+                stale += 1
             if bar.get("volume") is not None:
                 volumes.append(bar["volume"])
+        if days:
+            lo, hi = days[0], days[-1]
+            missing_days += sum(1 for d in trading_days
+                                if lo < d < hi and d not in series)
     return {
         "index_symbols": sorted(index),
         "option_contracts": total,
@@ -102,3 +112,53 @@ def audit(index: dict, options: dict) -> dict:
         "stale_fill_count": stale,
         "missing_day_count": missing_days,
     }
+
+
+def manifest(paths: dict[str, Path]) -> dict:
+    """生成数据血缘清单：哈希、行数、列、日期范围、品种。"""
+    files: dict[str, dict] = {}
+    for name, path in paths.items():
+        rows = _rows(path)
+        dates = sorted(r["date"] for r in rows if r.get("date"))
+        symbols = sorted({r["symbol"] for r in rows if r.get("symbol")})
+        files[name] = {
+            "sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(),
+            "rows": len(rows),
+            "columns": list(rows[0].keys()) if rows else [],
+            "date_range": [dates[0], dates[-1]] if dates else [],
+            "symbols": symbols,
+        }
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "source": "scripts/fetch_raw_data.py（新浪财经 / 东方财富）",
+        "files": files,
+    }
+
+
+def write_manifest(out_dir: str | Path,
+                   paths: dict[str, Path] | None = None) -> Path:
+    out_dir = Path(out_dir)
+    paths = paths or {name: out_dir / name for name in
+                      ("index_daily.csv", "option_daily.csv", "futures_daily.csv")}
+    target = out_dir / "MANIFEST.json"
+    target.write_text(json.dumps(manifest(paths), ensure_ascii=False, indent=2) + "\n",
+                      encoding="utf-8")
+    return target
+
+
+def check_manifest(out_dir: str | Path) -> dict[str, str]:
+    """返回每个文件 ok / MISSING / MISMATCH。"""
+    out_dir = Path(out_dir)
+    path = out_dir / "MANIFEST.json"
+    if not path.exists():
+        return {"MANIFEST.json": "MISSING"}
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    out = {}
+    for name, meta in raw.get("files", {}).items():
+        target = out_dir / name
+        if not target.exists():
+            out[name] = "MISSING"
+        else:
+            out[name] = ("ok" if hashlib.sha256(target.read_bytes()).hexdigest()
+                         == meta.get("sha256") else "MISMATCH")
+    return out

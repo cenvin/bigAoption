@@ -108,3 +108,8 @@ PYTHONPATH=src python3 -m bigoption experiment --file experiments/default.json
 ```
 
 配置结构见 [`experiments.md`](experiments.md)。
+
+
+## 图表与自动解读
+
+`study.md` 内嵌 `oos_equity.svg`（样本外权益曲线，纯标准库生成），`overview.md` 内嵌 `overview_equity.svg` 并附一段自动解读：净收益前 10 的卖 Put / 买方构成、成本拖累占零成本收益的比例、低流动性月份的出现次数。这些是描述性统计，显著性判断以「统计检验」段为准。

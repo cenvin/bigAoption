@@ -1,0 +1,80 @@
+{
+  "generated_at": "2026-11-28T11:34:26+00:00",
+  "source": "scripts/fetch_raw_data.py（新浪财经 / 东方财富）",
+  "files": {
+    "index_daily.csv": {
+      "sha256": "84103d9e125542eef5242713812d26a88716a230ef3040e50bac673946a1f259",
+      "rows": 3561,
+      "columns": [
+        "date",
+        "symbol",
+        "open",
+        "high",
+        "low",
+        "close",
+        "settle"
+      ],
+      "date_range": [
+        "2022-01-04",
+        "2026-11-27"
+      ],
+      "symbols": [
+        "HO",
+        "IO",
+        "MO"
+      ]
+    },
+    "option_daily.csv": {
+      "sha256": "e84105154bbf7cb12b4109f38a212affa5b05e0cecbf2b394d068b373d05d2eb",
+      "rows": 148456,
+      "columns": [
+        "date",
+        "symbol",
+        "code",
+        "expiry",
+        "strike",
+        "cp",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume"
+      ],
+      "date_range": [
+        "2022-12-19",
+        "2026-11-27"
+      ],
+      "symbols": [
+        "HO",
+        "IO",
+        "MO"
+      ]
+    },
+    "futures_daily.csv": {
+      "sha256": "958d0af3b9f5e1c49f4c6c6f76469569c1cf11cfb480d3e0cab78512696a15b1",
+      "rows": 14529,
+      "columns": [
+        "date",
+        "symbol",
+        "code",
+        "expiry",
+        "open",
+        "high",
+        "low",
+        "close",
+        "settle",
+        "volume",
+        "hold"
+      ],
+      "date_range": [
+        "2017-01-17",
+        "2026-11-27"
+      ],
+      "symbols": [
+        "HO",
+        "IO",
+        "MO"
+      ]
+    }
+  }
+}

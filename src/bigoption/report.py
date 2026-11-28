@@ -119,6 +119,32 @@ def write_summary(results: list[Result], gross: dict[str, Result], out_dir: Path
             f"{row.get('return_on_margin') or '-'} | {row['win_rate']:.0%} | "
             f"{row['n_cycles']} | {row.get('median_entry_volume') or '-'} |"
         )
+    from .charts import equity_svg
+    top8 = sorted(results, key=lambda r: -(r.metrics.get("total") or 0))[:8]
+    (out_dir / "overview_equity.svg").write_text(
+        equity_svg({r.name: r.equity for r in top8}, title="权益曲线（净收益前 8）"),
+        encoding="utf-8")
+    lines.insert(2, "![权益曲线](overview_equity.svg)")
+
+    top10 = ranked[:10]
+    short_put = sum(1 for r in top10 if "P" in r["name"] and "空" in r["name"])
+    buyer = sum(1 for r in top10 if "_多_" in r["name"] or "买入" in r["name"])
+    ratios = [r["cost_drag"] / r["gross_total"] for r in top10
+              if r.get("gross_total") and r["gross_total"] > 0
+              and r.get("cost_drag") is not None]
+    illiquid = sum(1 for r in top10 if (r.get("low_liquidity_cycles") or 0) > 0)
+    lines += ["", "## 自动解读", ""]
+    lines.append(
+        f"- 净收益前 10 中，卖 Put 类 **{short_put}** 个、买方类 **{buyer}** 个；"
+        "收益榜仍以卖方深度实值档为主。")
+    if ratios:
+        lines.append(
+            f"- 前 10 的平均成本拖累占零成本收益 **{statistics_mean(ratios):.0%}**，"
+            "成本不是可忽略的摩擦项。")
+    lines.append(
+        f"- 前 10 中有 **{illiquid}** 个策略出现过成交量不足 100 手的月份，"
+        "绝对收益不等于可放大收益。")
+    lines.append("- 以上为描述性统计，显著性检验见 `study.md`。")
     (out_dir / "overview.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (out_dir / "summary.json").write_text(
         json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -283,6 +309,10 @@ def write_tail_risk(results: list[Result], out_dir: Path) -> None:
             f"{m.get('max_loss_to_mdd') or '-'} |")
     lines += ["", "不构成投资建议。", ""]
     (out_dir / "tail_risk.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def statistics_mean(values) -> float:
+    return sum(values) / len(values) if values else 0.0
 
 
 def _fmt_num(value) -> str:

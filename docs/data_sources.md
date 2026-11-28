@@ -56,3 +56,15 @@ v1 使用 akshare 封装的同类接口，并把结果散落在 27 个 JSON 中�
 - **箱体不涉及指数腿**，误差最小；转换/反转换用现货指数做对冲，而期权按期货远期定价，因此偏离主要反映基差而非无风险利润。MO 平均偏离 −5,686 元/期（约 0.87% 名义本金），方向与 IM 长期贴水一致。
 - 要真正执行转换/反转换，指数腿必须用股指期货按 F 成交；本项目没有期货数据，因此这三个策略只作校准，不列入可投资排名（报告里带 `*`）。
 - 校准结果见 `reports_v2/calibration.md` 与 `calibration.csv`。
+
+
+## 数据清单与第二源校验
+
+`data/raw/MANIFEST.json` 记录每个 CSV 的 SHA-256、行数、列名、日期范围与品种，由 `scripts/write_manifest.py` 生成；`scripts/fetch_raw_data.py` 抓取完会自动更新。
+
+```bash
+PYTHONPATH=src python3 -m bigoption audit                  # 校验清单是否与实际文件一致
+PYTHONPATH=src python3 -m bigoption audit --verify-remote  # 联网交叉核对（指数对东方财富，期权对新浪）
+```
+
+第二源校验使用与 canonical 数据不同的服务端点，抽样比较收盘价/开盘价与成交量；网络不可用时返回 `skipped`，不影响任何回测或 CI 结果。校验结果中的 `matched/mismatched/max_abs_diff` 可用来判断数据是否存在单点来源错误。

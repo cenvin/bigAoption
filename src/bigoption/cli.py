@@ -108,6 +108,11 @@ def cmd_audit(args: argparse.Namespace) -> None:
     index = D.load_index_daily(args.index)
     options = D.load_option_daily(args.options)
     result = D.audit(index, options)
+    result["manifest"] = D.check_manifest(Path(args.data_dir))
+    if args.verify_remote:
+        from .verify import verify_all
+        result["remote"] = verify_all(
+            index, options, args.verify_index_samples, args.verify_option_samples)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
@@ -176,6 +181,12 @@ def build_parser() -> argparse.ArgumentParser:
     a = sub.add_parser("audit", help="数据质量审计")
     a.add_argument("--index", default="data/raw/index_daily.csv")
     a.add_argument("--options", default="data/raw/option_daily.csv")
+    a.add_argument("--data-dir", default="data/raw",
+                   help="数据目录（用于校验 MANIFEST.json）")
+    a.add_argument("--verify-remote", action="store_true",
+                   help="联网做第二数据源交叉校验（失败自动标记 skipped）")
+    a.add_argument("--verify-index-samples", type=int, default=72)
+    a.add_argument("--verify-option-samples", type=int, default=36)
     a.set_defaults(func=cmd_audit)
     return p
 

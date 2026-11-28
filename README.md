@@ -18,6 +18,9 @@ PYTHONPATH=src python3 -m bigoption backtest --output reports_v2
 # 一条命令跑完全部回测 + 样本外检验（配置见 experiments/default.json）
 PYTHONPATH=src python3 -m bigoption experiment
 
+# 数据审计（校验 MANIFEST.json；加 --verify-remote 可联网做第二源交叉核对）
+PYTHONPATH=src python3 -m bigoption audit
+
 # 测试（含 golden master）
 BIGOPTION_GOLDEN=1 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
@@ -49,6 +52,8 @@ BIGOPTION_GOLDEN=1 PYTHONPATH=src python3 -m unittest discover -s tests -v
 - **Walk-forward 实验**：训练窗选策略、测试窗检验，支持 `--max-skip-rate`、`--max-stale`、`--max-low-liquidity` 等数据质量硬约束，自动生成结论文案。
 - **统计检验**：样本外盈利次数做精确二项检验，收益差做 bootstrap 置信区间，训练窗筛选支持 BH-FDR 多重比较校正。
 - **统一实验配置 + CI**：一条命令复现完整研究；GitHub Actions 每次 push / PR 运行测试、golden master 与实验冒烟测试。
+- **数据血缘与校验**：`data/raw/MANIFEST.json` 记录哈希/行数/日期范围；`audit` 可校验清单，加 `--verify-remote` 联网做第二源交叉核对（失败自动跳过）。
+- **报告可视化**：权益曲线用纯标准库生成 SVG，嵌入总览与样本外报告；总览附自动解读。
 - **回归保障**：`tests/golden.json` 锁定数据与结论哈希，重构不得悄悄改变结果。
 
 方法与参数详见 [`docs/methodology.md`](docs/methodology.md)、[`docs/study.md`](docs/study.md)、[`docs/p1.md`](docs/p1.md)。
@@ -68,7 +73,7 @@ config/examples/            退出规则示例
 data/raw/                   原始指数 / 期权 / 期货日线 CSV
 scripts/                    数据抓取与配置迁移
 src/bigoption/              回测引擎（DSL、成本、保证金、规则、指标、报告、walk-forward）
-tests/                      61 项测试 + golden master 基线
+tests/                      65 项测试 + golden master 基线
 reports_v2/                 全量回测结果与专题报告
 reports_v2_study/           样本外检验结果（自动生成）
 reports_v2_p1/              规模影响与带约束样本外结果

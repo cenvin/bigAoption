@@ -195,6 +195,9 @@ def main() -> None:
           futures_rows)
     print(f"写入 {len(index_rows)} 条指数、{len(option_rows)} 条期权、"
           f"{len(futures_rows)} 条期货行情", flush=True)
+    from bigoption.data import write_manifest
+    mf = write_manifest(outdir)
+    print(f"写入数据清单 {mf}", flush=True)
 
 
 if __name__ == "__main__":

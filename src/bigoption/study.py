@@ -21,6 +21,7 @@ from typing import Iterable
 from .engine import Backtest, Result, Settings
 from .model import add_months
 from . import stats as ST
+from .charts import equity_svg
 
 
 def shift_ym(ym: str, months: int) -> str:
@@ -314,7 +315,17 @@ def write_study(study: StudyResult, out_dir: Path) -> None:
     (out_dir / "study.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    (out_dir / "study.md").write_text(_render_markdown(study), encoding="utf-8")
+    series: dict[str, list[tuple[date, float]]] = {}
+    for fr in study.folds:
+        for name, eq in fr.oos_equity.items():
+            offset = series[name][-1][1] if series.get(name) else 0.0
+            series.setdefault(name, []).extend((d, v + offset) for d, v in eq)
+    (out_dir / "oos_equity.svg").write_text(
+        equity_svg(series, title="样本外权益曲线（各 fold 首尾相接）"),
+        encoding="utf-8")
+    text = _render_markdown(study).replace(
+        "\n## 窗口", "\n![样本外权益曲线](oos_equity.svg)\n\n## 窗口", 1)
+    (out_dir / "study.md").write_text(text, encoding="utf-8")
 
 
 def _fmt(value, digits: int = 0) -> str:
