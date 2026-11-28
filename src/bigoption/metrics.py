@@ -7,7 +7,7 @@ from datetime import date
 from .engine import Result
 
 
-def compute_metrics(result: Result, initial_capital: float) -> dict:
+def compute_metrics(result: Result, initial_capital: float, multiplier: float = 100.0) -> dict:
     eq = result.equity
     if not eq:
         return {"total": 0.0, "n": 0}
@@ -31,7 +31,7 @@ def compute_metrics(result: Result, initial_capital: float) -> dict:
     losses = [n for n in nets if n <= 0]
     avg_win = statistics.mean(wins) if wins else 0.0
     avg_loss = statistics.mean(losses) if losses else 0.0
-    notionals = [c.spot * 100 for c in result.cycles]
+    notionals = [c.spot * multiplier for c in result.cycles]
     avg_notional = statistics.mean(notionals) if notionals else 0.0
     return {
         "total": round(total, 0),

@@ -1,6 +1,10 @@
 {
   "description": "bigAoption v2 回测配置：日期与合约由规则生成，原始行情来自 data/raw/",
-  "index_symbols": {"HO": "000016", "IO": "000300", "MO": "000852"},
+  "index_symbols": {
+    "HO": "000016",
+    "IO": "000300",
+    "MO": "000852"
+  },
   "start_year": 2023,
   "end_year": 2026,
   "initial_capital": 1000000,
@@ -11,48 +15,904 @@
   "settle_price_mode": "index_close",
   "mark_price_field": "close",
   "strategies": [
-    {"name": "HO_实P1_空_月", "symbol": "HO", "kind": "single", "cp": "P", "moneyness": "itm", "tier": 1, "position": "short", "hold_months": 1},
-    {"name": "HO_实P2_空_月", "symbol": "HO", "kind": "single", "cp": "P", "moneyness": "itm", "tier": 2, "position": "short", "hold_months": 1},
-    {"name": "HO_实P3_空_月", "symbol": "HO", "kind": "single", "cp": "P", "moneyness": "itm", "tier": 3, "position": "short", "hold_months": 1},
-    {"name": "HO_实P4_空_月", "symbol": "HO", "kind": "single", "cp": "P", "moneyness": "itm", "tier": 4, "position": "short", "hold_months": 1},
-    {"name": "HO_实P5_空_月", "symbol": "HO", "kind": "single", "cp": "P", "moneyness": "itm", "tier": 5, "position": "short", "hold_months": 1},
-    {"name": "HO_虚P1_空_月", "symbol": "HO", "kind": "single", "cp": "P", "moneyness": "otm", "tier": 1, "position": "short", "hold_months": 1},
-    {"name": "HO_虚P2_空_月", "symbol": "HO", "kind": "single", "cp": "P", "moneyness": "otm", "tier": 2, "position": "short", "hold_months": 1},
-    {"name": "HO_虚P3_空_月", "symbol": "HO", "kind": "single", "cp": "P", "moneyness": "otm", "tier": 3, "position": "short", "hold_months": 1},
-    {"name": "HO_虚P4_空_月", "symbol": "HO", "kind": "single", "cp": "P", "moneyness": "otm", "tier": 4, "position": "short", "hold_months": 1},
-    {"name": "HO_虚P5_空_月", "symbol": "HO", "kind": "single", "cp": "P", "moneyness": "otm", "tier": 5, "position": "short", "hold_months": 1},
-    {"name": "HO_实C1_空_月", "symbol": "HO", "kind": "single", "cp": "C", "moneyness": "itm", "tier": 1, "position": "short", "hold_months": 1},
-    {"name": "HO_实C2_空_月", "symbol": "HO", "kind": "single", "cp": "C", "moneyness": "itm", "tier": 2, "position": "short", "hold_months": 1},
-    {"name": "HO_实C3_空_月", "symbol": "HO", "kind": "single", "cp": "C", "moneyness": "itm", "tier": 3, "position": "short", "hold_months": 1},
-    {"name": "HO_虚C1_空_月", "symbol": "HO", "kind": "single", "cp": "C", "moneyness": "otm", "tier": 1, "position": "short", "hold_months": 1},
-    {"name": "HO_虚C2_空_月", "symbol": "HO", "kind": "single", "cp": "C", "moneyness": "otm", "tier": 2, "position": "short", "hold_months": 1},
-    {"name": "HO_虚C3_空_月", "symbol": "HO", "kind": "single", "cp": "C", "moneyness": "otm", "tier": 3, "position": "short", "hold_months": 1},
-    {"name": "HO_实P3_多_月", "symbol": "HO", "kind": "single", "cp": "P", "moneyness": "itm", "tier": 3, "position": "long", "hold_months": 1},
-    {"name": "HO_实P3_空_季", "symbol": "HO", "kind": "single", "cp": "P", "moneyness": "itm", "tier": 3, "position": "short", "hold_months": 3},
-    {"name": "IO_实P1_空_月", "symbol": "IO", "kind": "single", "cp": "P", "moneyness": "itm", "tier": 1, "position": "short", "hold_months": 1},
-    {"name": "IO_实P3_空_月", "symbol": "IO", "kind": "single", "cp": "P", "moneyness": "itm", "tier": 3, "position": "short", "hold_months": 1},
-    {"name": "IO_实P5_空_月", "symbol": "IO", "kind": "single", "cp": "P", "moneyness": "itm", "tier": 5, "position": "short", "hold_months": 1},
-    {"name": "MO_实P1_空_月", "symbol": "MO", "kind": "single", "cp": "P", "moneyness": "itm", "tier": 1, "position": "short", "hold_months": 1},
-    {"name": "MO_实P3_空_月", "symbol": "MO", "kind": "single", "cp": "P", "moneyness": "itm", "tier": 3, "position": "short", "hold_months": 1},
-    {"name": "MO_实P5_空_月", "symbol": "MO", "kind": "single", "cp": "P", "moneyness": "itm", "tier": 5, "position": "short", "hold_months": 1},
-    {"name": "HO_跨式_多_月", "symbol": "HO", "kind": "straddle", "position": "long", "hold_months": 1},
-    {"name": "HO_宽跨式_空_月", "symbol": "HO", "kind": "strangle", "position": "short", "hold_months": 1},
-    {"name": "HO_备兑开仓_月", "symbol": "HO", "kind": "covered_call", "hold_months": 1},
-    {"name": "HO_日历价差_月", "symbol": "HO", "kind": "calendar", "hold_months": 1},
-    {"name": "HO_跨式_空_月", "symbol": "HO", "kind": "straddle", "position": "short", "hold_months": 1},
-    {"name": "HO_宽跨式_多_月", "symbol": "HO", "kind": "strangle", "position": "long", "hold_months": 1},
-    {"name": "HO_牛市认购价差_月", "symbol": "HO", "kind": "bull_call_spread", "hold_months": 1},
-    {"name": "HO_熊市认沽价差_月", "symbol": "HO", "kind": "bear_put_spread", "hold_months": 1},
-    {"name": "HO_牛市认沽价差_月", "symbol": "HO", "kind": "bull_put_spread", "hold_months": 1},
-    {"name": "HO_熊市认购价差_月", "symbol": "HO", "kind": "bear_call_spread", "hold_months": 1},
-    {"name": "HO_认购蝶式_多_月", "symbol": "HO", "kind": "long_call_butterfly", "hold_months": 1},
-    {"name": "HO_认购蝶式_空_月", "symbol": "HO", "kind": "short_call_butterfly", "hold_months": 1},
-    {"name": "HO_铁鹰_月", "symbol": "HO", "kind": "iron_condor", "hold_months": 1},
-    {"name": "HO_铁蝶_月", "symbol": "HO", "kind": "iron_butterfly", "hold_months": 1},
-    {"name": "HO_保护性认沽_月", "symbol": "HO", "kind": "protective_put", "hold_months": 1},
-    {"name": "HO_合成多头_月", "symbol": "HO", "kind": "synthetic_long", "hold_months": 1},
-    {"name": "HO_比率价差_月", "symbol": "HO", "kind": "ratio_spread", "hold_months": 1},
-    {"name": "HO_反向比率_月", "symbol": "HO", "kind": "backspread", "hold_months": 1},
-    {"name": "HO_对角价差_月", "symbol": "HO", "kind": "diagonal_spread", "hold_months": 1}
-  ]
+    {
+      "name": "HO_实P1_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 1,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_实P2_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 2,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_实P3_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_实P4_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 4,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_实P5_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 5,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_虚P1_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "otm",
+      "tier": 1,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_虚P2_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "otm",
+      "tier": 2,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_虚P3_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "otm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_虚P4_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "otm",
+      "tier": 4,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_虚P5_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "otm",
+      "tier": 5,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_实C1_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "itm",
+      "tier": 1,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_实C2_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "itm",
+      "tier": 2,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_实C3_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "itm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_虚C1_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "otm",
+      "tier": 1,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_虚C2_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "otm",
+      "tier": 2,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_虚C3_空_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "otm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_实P3_多_月",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 3,
+      "position": "long",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_实P3_空_季",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 3
+    },
+    {
+      "name": "IO_实P1_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 1,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_实P3_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_实P5_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 5,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_实P1_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 1,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_实P3_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_实P5_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 5,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_跨式_多_月",
+      "symbol": "HO",
+      "kind": "straddle",
+      "position": "long",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_宽跨式_空_月",
+      "symbol": "HO",
+      "kind": "strangle",
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_备兑开仓_月",
+      "symbol": "HO",
+      "kind": "covered_call",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_日历价差_月",
+      "symbol": "HO",
+      "kind": "calendar",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_跨式_空_月",
+      "symbol": "HO",
+      "kind": "straddle",
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_宽跨式_多_月",
+      "symbol": "HO",
+      "kind": "strangle",
+      "position": "long",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_牛市认购价差_月",
+      "symbol": "HO",
+      "kind": "bull_call_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_熊市认沽价差_月",
+      "symbol": "HO",
+      "kind": "bear_put_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_牛市认沽价差_月",
+      "symbol": "HO",
+      "kind": "bull_put_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_熊市认购价差_月",
+      "symbol": "HO",
+      "kind": "bear_call_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_认购蝶式_多_月",
+      "symbol": "HO",
+      "kind": "long_call_butterfly",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_认购蝶式_空_月",
+      "symbol": "HO",
+      "kind": "short_call_butterfly",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_铁鹰_月",
+      "symbol": "HO",
+      "kind": "iron_condor",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_铁蝶_月",
+      "symbol": "HO",
+      "kind": "iron_butterfly",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_保护性认沽_月",
+      "symbol": "HO",
+      "kind": "protective_put",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_合成多头_月",
+      "symbol": "HO",
+      "kind": "synthetic_long",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_比率价差_月",
+      "symbol": "HO",
+      "kind": "ratio_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_反向比率_月",
+      "symbol": "HO",
+      "kind": "backspread",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_对角价差_月",
+      "symbol": "HO",
+      "kind": "diagonal_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_实P2_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 2,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_实P4_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 4,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_虚P1_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "otm",
+      "tier": 1,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_虚P2_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "otm",
+      "tier": 2,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_虚P3_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "otm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_虚P4_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "otm",
+      "tier": 4,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_虚P5_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "otm",
+      "tier": 5,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_实C1_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "itm",
+      "tier": 1,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_实C2_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "itm",
+      "tier": 2,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_实C3_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "itm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_虚C1_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "otm",
+      "tier": 1,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_虚C2_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "otm",
+      "tier": 2,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_虚C3_空_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "otm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_实P3_多_月",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 3,
+      "position": "long",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_实P3_空_季",
+      "symbol": "IO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 3
+    },
+    {
+      "name": "IO_跨式_多_月",
+      "symbol": "IO",
+      "kind": "straddle",
+      "position": "long",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_宽跨式_空_月",
+      "symbol": "IO",
+      "kind": "strangle",
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_备兑开仓_月",
+      "symbol": "IO",
+      "kind": "covered_call",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_日历价差_月",
+      "symbol": "IO",
+      "kind": "calendar",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_跨式_空_月",
+      "symbol": "IO",
+      "kind": "straddle",
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_宽跨式_多_月",
+      "symbol": "IO",
+      "kind": "strangle",
+      "position": "long",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_牛市认购价差_月",
+      "symbol": "IO",
+      "kind": "bull_call_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_熊市认沽价差_月",
+      "symbol": "IO",
+      "kind": "bear_put_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_牛市认沽价差_月",
+      "symbol": "IO",
+      "kind": "bull_put_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_熊市认购价差_月",
+      "symbol": "IO",
+      "kind": "bear_call_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_认购蝶式_多_月",
+      "symbol": "IO",
+      "kind": "long_call_butterfly",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_认购蝶式_空_月",
+      "symbol": "IO",
+      "kind": "short_call_butterfly",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_铁鹰_月",
+      "symbol": "IO",
+      "kind": "iron_condor",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_铁蝶_月",
+      "symbol": "IO",
+      "kind": "iron_butterfly",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_保护性认沽_月",
+      "symbol": "IO",
+      "kind": "protective_put",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_合成多头_月",
+      "symbol": "IO",
+      "kind": "synthetic_long",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_比率价差_月",
+      "symbol": "IO",
+      "kind": "ratio_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_反向比率_月",
+      "symbol": "IO",
+      "kind": "backspread",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_对角价差_月",
+      "symbol": "IO",
+      "kind": "diagonal_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_实P2_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 2,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_实P4_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 4,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_虚P1_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "otm",
+      "tier": 1,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_虚P2_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "otm",
+      "tier": 2,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_虚P3_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "otm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_虚P4_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "otm",
+      "tier": 4,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_虚P5_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "otm",
+      "tier": 5,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_实C1_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "itm",
+      "tier": 1,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_实C2_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "itm",
+      "tier": 2,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_实C3_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "itm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_虚C1_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "otm",
+      "tier": 1,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_虚C2_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "otm",
+      "tier": 2,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_虚C3_空_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "C",
+      "moneyness": "otm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_实P3_多_月",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 3,
+      "position": "long",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_实P3_空_季",
+      "symbol": "MO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 3
+    },
+    {
+      "name": "MO_跨式_多_月",
+      "symbol": "MO",
+      "kind": "straddle",
+      "position": "long",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_宽跨式_空_月",
+      "symbol": "MO",
+      "kind": "strangle",
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_备兑开仓_月",
+      "symbol": "MO",
+      "kind": "covered_call",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_日历价差_月",
+      "symbol": "MO",
+      "kind": "calendar",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_跨式_空_月",
+      "symbol": "MO",
+      "kind": "straddle",
+      "position": "short",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_宽跨式_多_月",
+      "symbol": "MO",
+      "kind": "strangle",
+      "position": "long",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_牛市认购价差_月",
+      "symbol": "MO",
+      "kind": "bull_call_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_熊市认沽价差_月",
+      "symbol": "MO",
+      "kind": "bear_put_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_牛市认沽价差_月",
+      "symbol": "MO",
+      "kind": "bull_put_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_熊市认购价差_月",
+      "symbol": "MO",
+      "kind": "bear_call_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_认购蝶式_多_月",
+      "symbol": "MO",
+      "kind": "long_call_butterfly",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_认购蝶式_空_月",
+      "symbol": "MO",
+      "kind": "short_call_butterfly",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_铁鹰_月",
+      "symbol": "MO",
+      "kind": "iron_condor",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_铁蝶_月",
+      "symbol": "MO",
+      "kind": "iron_butterfly",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_保护性认沽_月",
+      "symbol": "MO",
+      "kind": "protective_put",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_合成多头_月",
+      "symbol": "MO",
+      "kind": "synthetic_long",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_比率价差_月",
+      "symbol": "MO",
+      "kind": "ratio_spread",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_反向比率_月",
+      "symbol": "MO",
+      "kind": "backspread",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_对角价差_月",
+      "symbol": "MO",
+      "kind": "diagonal_spread",
+      "hold_months": 1
+    }
+  ],
+  "option_multipliers": {
+    "HO": 100,
+    "IO": 100,
+    "MO": 100
+  }
 }

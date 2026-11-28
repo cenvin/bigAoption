@@ -61,15 +61,24 @@ def strike_grid(product: str, lo: float = 800, hi: float = 8000) -> list[float]:
             out.append(float(k))
             k += 50
     elif product == "MO":
-        k = 500 * ((int(lo) + 499) // 500)
-        while k <= 5000:
+        # 官方近月合约：≤2500→25，2500~5000→50，5000~10000→100，>10000→200
+        k = int(lo)
+        while k <= 2500:
             if k >= lo:
                 out.append(float(k))
+            k += 25
+        k = max(2550, k)
+        while k <= 5000:
+            out.append(float(k))
             k += 50
-        k = 5100
-        while k <= hi:
+        k = max(5100, k)
+        while k <= 10000:
             out.append(float(k))
             k += 100
+        k = max(10200, k)
+        while k <= hi:
+            out.append(float(k))
+            k += 200
     else:
         raise ValueError(f"未知品种 {product}")
     return sorted(set(out))

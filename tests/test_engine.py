@@ -60,6 +60,21 @@ class TestEngine(unittest.TestCase):
         self.assertEqual(len(result.cycles), 36)
         self.assertAlmostEqual(result.metrics["total"], 67208, delta=1)
 
+    def test_multiplier_override(self):
+        from bigoption import data as D
+        index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")
+        options = D.load_option_daily(ROOT / "data/raw/option_daily.csv")
+        spec = {"name": "MO_实P1_空_月", "symbol": "MO", "kind": "single",
+                "cp": "P", "moneyness": "itm", "tier": 1,
+                "position": "short", "hold_months": 1}
+        base = Backtest(self.settings.with_zero_cost(), index, options).run(spec)
+        zero = self.settings.with_zero_cost()
+        doubled = Settings(**{**zero.__dict__,
+                              "option_multipliers": {"MO": 200.0},
+                              "strategies": []})
+        scaled = Backtest(doubled, index, options).run(spec)
+        self.assertAlmostEqual(scaled.metrics["total"], base.metrics["total"] * 2, delta=1)
+
     def test_multi_leg_cost_scales_with_qty(self):
         from bigoption import data as D
         index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")

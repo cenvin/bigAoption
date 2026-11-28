@@ -23,12 +23,16 @@ class Settings:
     settle_price_mode: str
     mark_price_field: str
     strategies: list[dict] = field(default_factory=list)
+    option_multipliers: dict[str, float] | None = None
 
     @classmethod
     def from_dict(cls, raw: dict) -> "Settings":
         keys = set(cls.__dataclass_fields__) - {"strategies"}
         return cls(**{k: raw[k] for k in keys if k in raw},
                    strategies=raw.get("strategies", []))
+
+    def multiplier_for(self, symbol: str) -> float:
+        return (self.option_multipliers or {}).get(symbol, self.option_multiplier)
 
     def with_zero_cost(self) -> "Settings":
         return Settings(**{**self.__dict__,
@@ -172,6 +176,7 @@ class Backtest:
     def run(self, spec: dict) -> Result:
         s = self.s
         product = spec["symbol"]
+        mult = s.multiplier_for(product)
         index_bars = self.index[product]
         tdays = sorted(d for d in index_bars if s.start_year - 1 <= d.year <= s.end_year)
         hold = int(spec.get("hold_months", 1))
@@ -244,7 +249,7 @@ class Backtest:
                         mark_series = self.options[(product, leg.code)]
                         mark, _ = D.price_on(mark_series, d, s.mark_price_field)
                         mark = mark if mark is not None else entry_price
-                    fl += (mark - entry_price) * s.option_multiplier * leg.side * leg.qty
+                    fl += (mark - entry_price) * mult * leg.side * leg.qty
                 eq = realized + fl
                 if equity and equity[-1][0] == d:
                     equity[-1] = (d, eq)
@@ -266,7 +271,7 @@ class Backtest:
                     raw = raw if raw is not None else entry_price
                     slip = s.slippage_points_per_side
                     exit_price = raw - slip * leg.side
-                pnl = (exit_price - entry_price) * s.option_multiplier * leg.side * leg.qty
+                pnl = (exit_price - entry_price) * mult * leg.side * leg.qty
                 realized += pnl
                 net_this += pnl
                 exit_fee = s.fee_per_contract_per_side * leg.qty
@@ -289,5 +294,5 @@ class Backtest:
         from .metrics import compute_metrics
         result = Result(name=spec["name"], spec=spec, equity=equity,
                         cycles=cycles, metrics={})
-        result.metrics = compute_metrics(result, self.s.initial_capital)
+        result.metrics = compute_metrics(result, self.s.initial_capital, mult)
         return result
