@@ -32,6 +32,9 @@ class Settings:
     option_multipliers: dict[str, float] | None = None
     risk_free_rate: float = 0.02
     index_carry_rate_annual: float = 0.03
+    hedge_cost_points_per_unit: float = 0.7
+    hedge_threshold_units: float = 0.2
+    futures_symbols: dict[str, str] | None = None
 
     @classmethod
     def from_dict(cls, raw: dict) -> "Settings":
@@ -46,6 +49,7 @@ class Settings:
         return Settings(**{**self.__dict__,
                            "fee_per_contract_per_side": 0.0,
                            "slippage_points_per_side": 0.0,
+                           "hedge_cost_points_per_unit": 0.0,
                            "strategies": []})
 
 
@@ -67,6 +71,10 @@ class Cycle:
     net_delta: Optional[float] = None
     underlying_pnl: float = 0.0
     carry_cost: float = 0.0
+    hedge_cost: float = 0.0
+    futures_used: bool = False
+    entry_futures: Optional[float] = None
+    basis_annualized: Optional[float] = None
 
 
 @dataclass
@@ -224,22 +232,91 @@ def _build_legs(spec: dict, product: str, spot: float, ym: str,
                     opt("C", k, s=1, target=far),
                     opt("P", k, s=-1, target=far)), expiry
 
+    if kind == "broken_wing_butterfly":
+        # 破翼蝶式：买 实2 Call + 卖 2×ATM Call + 买 虚1 Call
+        return legs(opt("C", K(-2), s=1),
+                    opt("C", K(0), s=-1, qty=2),
+                    opt("C", K(1), s=1)), expiry
+
+    if kind == "long_guts":
+        # 买入 Guts：买 实1 Put + 买 实1 Call（均实值）
+        return legs(opt("P", K(1), s=1), opt("C", K(-1), s=1)), expiry
+
+    if kind == "short_guts":
+        return legs(opt("P", K(1), s=-1), opt("C", K(-1), s=-1)), expiry
+
+    if kind == "call_ratio":
+        return legs(opt("C", K(1), s=-1, qty=2),
+                    opt("C", K(3), s=1)), expiry
+
+    if kind == "put_backspread":
+        return legs(opt("P", K(0), s=-1),
+                    opt("P", K(-1), s=1, qty=2)), expiry
+
+    if kind == "double_calendar":
+        far = add_months(year, month, 1)
+        return legs(opt("C", K(0), s=-1), opt("P", K(0), s=-1),
+                    opt("C", K(0), s=1, target=far),
+                    opt("P", K(0), s=1, target=far)), expiry
+
+    if kind == "double_diagonal":
+        far = add_months(year, month, 1)
+        return legs(opt("C", K(0), s=-1), opt("P", K(0), s=-1),
+                    opt("C", K(1), s=1, target=far),
+                    opt("P", K(-1), s=1, target=far)), expiry
+
     raise ValueError(f"未知策略类型 {kind}")
 
 
 class Backtest:
-    def __init__(self, settings: Settings, index: dict, options: dict):
+    def __init__(self, settings: Settings, index: dict, options: dict,
+                 futures: dict | None = None):
         self.s = settings
         self.index = index
         self.options = options
+        self.futures = futures or {}
         self.warnings: list[str] = []
         self._iv_cache: dict[str, dict[date, float]] = {}
+        self._delta_cache: dict[tuple, float] = {}
 
     def _atm_ivs(self, product: str) -> dict[date, float]:
         if product not in self._iv_cache:
             self._iv_cache[product] = vol.atm_iv_series(
                 self.index[product], self.options, product, self.s.risk_free_rate)
         return self._iv_cache[product]
+
+    def _futures_code(self, product: str, y: int, m: int) -> str:
+        mapping = self.s.futures_symbols or {"HO": "IH", "IO": "IF", "MO": "IM"}
+        return f"{mapping.get(product, product)}{y % 100:02d}{m:02d}"
+
+    def _net_delta(self, product: str, entries: list[tuple[Leg, float, float]],
+                   day: date, spot: float, atm_iv: float | None) -> float:
+        """当日组合 Delta（指数点单位），逐合约缓存。"""
+        total = 0.0
+        for leg, _, _ in entries:
+            if leg.cp == "IDX":
+                total += leg.side * leg.qty
+                continue
+            key = (product, leg.code, day)
+            if key not in self._delta_cache:
+                d = 0.0
+                if leg.expiry is not None:
+                    T = (leg.expiry - day).days / 365.0
+                    if T > 0:
+                        series = self.options.get((product, leg.code))
+                        px, _ = D.price_on(series, day, self.s.mark_price_field) if series else (None, False)
+                        if px:
+                            F = spot * math.exp(self.s.risk_free_rate * T)
+                            iv = vol.implied_vol(leg.cp, px, F, leg.strike, T,
+                                                 self.s.risk_free_rate)
+                            if iv is None:
+                                iv = atm_iv
+                            if iv is not None:
+                                d = vol.delta(leg.cp, F, leg.strike, T, iv,
+                                              self.s.risk_free_rate)
+                self._delta_cache[key] = d
+            total += self._delta_cache[key] * leg.side * leg.qty
+        return total
 
     def _margin(self, legs: list[Leg], fills: dict[str, float], spot: float,
                 mult: float, close_expiry: date, kind: str) -> float:
@@ -348,13 +425,31 @@ class Backtest:
                 y, m = ty, tm
                 continue
 
+            use_fut = bool(spec.get("use_futures")) and bool(self.futures)
+            fut_code = self._futures_code(product, ty, tm)
+            fut_series = self.futures.get((product, fut_code)) if use_fut else None
+            futures_used = bool(fut_series)
+            entry_futures = None
+            basis_annualized = None
+            if spec.get("use_futures") and not fut_series:
+                self.warnings.append(
+                    f"{spec['name']} {targ}: 缺少期货 {fut_code}，指数腿回退到现货")
+
             entries: list[tuple[Leg, float, float]] = []  # (腿, 成交价, 市场价)
             volumes: list[int] = []
             stale = False
             ok = True
             for leg in legs:
                 if leg.cp == "IDX":
-                    entries.append((leg, spot, spot))
+                    px = spot
+                    if fut_series:
+                        fp, _ = D.price_on(fut_series, od, "close")
+                        if fp:
+                            px = fp
+                            entry_futures = fp
+                            days = max((close_expiry - od).days, 1)
+                            basis_annualized = (fp / spot - 1.0) * 365.0 / days
+                    entries.append((leg, px, px))
                     continue
                 series = self.options.get((product, leg.code))
                 if not series:
@@ -385,28 +480,13 @@ class Backtest:
             atm_iv = self._atm_ivs(product).get(od)
             iv_rank = (vol.iv_rank(self._atm_ivs(product), od, atm_iv)
                        if atm_iv is not None else None)
-            net_delta = 0.0
-            for leg, _, mkt in entries:
-                if leg.cp == "IDX":
-                    net_delta += leg.side * leg.qty
-                    continue
-                if leg.expiry is None:
-                    continue
-                T = (leg.expiry - od).days / 365.0
-                F = spot * math.exp(s.risk_free_rate * T)
-                iv = vol.implied_vol(leg.cp, mkt, F, leg.strike, T,
-                                     s.risk_free_rate)
-                if iv is None:
-                    iv = atm_iv
-                if iv is None:
-                    continue
-                net_delta += (vol.delta(leg.cp, F, leg.strike, T, iv,
-                                        s.risk_free_rate)
-                              * leg.side * leg.qty)
+            net_delta = self._net_delta(product, entries, od, spot, atm_iv)
 
             # 套利类策略为指数腿计融资成本（其余指数腿视为已有持仓）
             carry_cost = 0.0
-            if spec["kind"] in ARBITRAGE_KINDS and any(l.cp == "IDX" for l in legs):
+            if (spec["kind"] in ARBITRAGE_KINDS
+                    and not spec.get("use_futures")
+                    and any(l.cp == "IDX" for l in legs)):
                 days = (close_expiry - od).days
                 carry_cost = spot * mult * s.index_carry_rate_annual * days / 365.0
 
@@ -414,12 +494,21 @@ class Backtest:
             realized -= s.fee_per_contract_per_side * sum(leg.qty for leg in legs)
 
             # 逐日盯市
+            hedge_delta = bool(spec.get("hedge_delta"))
+            hedge_units = 0.0
+            hedge_total = 0.0
+            hedge_cost_total = 0.0
+            prev_spot = None
             mark_dates = [d for d in tdays if od <= d <= close_expiry]
             for d in mark_dates:
                 fl = 0.0
                 for leg, entry_price, _ in entries:
                     if leg.cp == "IDX":
                         mark = float(index_bars[d]["close"])
+                        if fut_series:
+                            fp, _ = D.price_on(fut_series, d, "close")
+                            if fp:
+                                mark = fp
                     else:
                         mark_series = self.options[(product, leg.code)]
                         mark, _ = D.price_on(mark_series, d, s.mark_price_field)
@@ -428,6 +517,20 @@ class Backtest:
                 if carry_cost:
                     elapsed = (d - od).days
                     fl -= carry_cost * min(elapsed / max((close_expiry - od).days, 1), 1.0)
+                if hedge_delta:
+                    mark_spot = float(index_bars[d]["close"])
+                    if prev_spot is not None:
+                        pnl_h = hedge_units * (mark_spot - prev_spot) * mult
+                        fl += pnl_h
+                        hedge_total += pnl_h
+                    prev_spot = mark_spot
+                    target = -self._net_delta(product, entries, d, mark_spot, atm_iv)
+                    if abs(target - hedge_units) >= s.hedge_threshold_units:
+                        cost = abs(target - hedge_units) * s.hedge_cost_points_per_unit * mult
+                        fl -= cost
+                        hedge_total -= cost
+                        hedge_cost_total += cost
+                        hedge_units = target
                 eq = realized + fl
                 if equity and equity[-1][0] == d:
                     equity[-1] = (d, eq)
@@ -444,6 +547,10 @@ class Backtest:
                     exit_price = intrinsic(leg.cp, leg.strike, settle_spot)
                 elif leg.cp == "IDX":
                     exit_price = float(final_bar["close"])
+                    if fut_series:
+                        fp, _ = D.price_on(fut_series, close_expiry, "close")
+                        if fp:
+                            exit_price = fp
                 else:
                     series = self.options[(product, leg.code)]
                     raw, _ = D.price_on(series, close_expiry, s.mark_price_field)
@@ -462,6 +569,9 @@ class Backtest:
             if carry_cost:
                 realized -= carry_cost
                 net_this -= carry_cost
+            if hedge_delta:
+                realized += hedge_total
+                net_this += hedge_total
 
             if equity and equity[-1][0] == close_expiry:
                 equity[-1] = (close_expiry, realized)
@@ -474,7 +584,9 @@ class Backtest:
                 entry_volume=sorted(volumes)[len(volumes) // 2] if volumes else None,
                 stale_fill=stale, margin=margin, atm_iv=atm_iv, iv_rank=iv_rank,
                 net_delta=net_delta, underlying_pnl=underlying_pnl,
-                carry_cost=carry_cost,
+                carry_cost=carry_cost, hedge_cost=hedge_cost_total,
+                futures_used=futures_used, entry_futures=entry_futures,
+                basis_annualized=basis_annualized,
             ))
             y, m = ty, tm
 

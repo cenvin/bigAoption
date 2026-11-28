@@ -10,13 +10,20 @@ from typing import Optional
 INDEX_COLUMNS = ["date", "symbol", "open", "high", "low", "close", "settle"]
 OPTION_COLUMNS = ["date", "symbol", "code", "expiry", "strike", "cp",
                   "open", "high", "low", "close", "volume"]
+FUTURES_COLUMNS = ["date", "symbol", "code", "expiry", "open", "high",
+                   "low", "close", "settle", "volume", "hold"]
 
 
 def _rows(path: str | Path) -> list[dict[str, str]]:
     with Path(path).open(encoding="utf-8-sig", newline="") as fh:
         reader = csv.DictReader(fh)
-        missing = [c for c in (INDEX_COLUMNS if "index" in str(path) else OPTION_COLUMNS)
-                   if c not in (reader.fieldnames or [])]
+        if "index" in str(path):
+            required = INDEX_COLUMNS
+        elif "futures" in str(path):
+            required = FUTURES_COLUMNS
+        else:
+            required = OPTION_COLUMNS
+        missing = [c for c in required if c not in (reader.fieldnames or [])]
         if missing:
             raise ValueError(f"{path} 缺少列: {missing}")
         return list(reader)
@@ -45,6 +52,21 @@ def load_option_daily(path: str | Path) -> dict[tuple[str, str], dict[date, dict
             "high": float(row["high"]) if row["high"] else None,
             "low": float(row["low"]) if row["low"] else None,
             "close": float(row["close"]) if row["close"] else None,
+            "volume": int(float(row["volume"])) if row["volume"] else None,
+        }
+    return dict(out)
+
+
+def load_futures_daily(path: str | Path) -> dict[tuple[str, str], dict[date, dict]]:
+    out: dict[tuple[str, str], dict[date, dict]] = defaultdict(dict)
+    for row in _rows(path):
+        out[(row["symbol"], row["code"])][date.fromisoformat(row["date"])] = {
+            "expiry": date.fromisoformat(row["expiry"]) if row["expiry"] else None,
+            "open": float(row["open"]) if row["open"] else None,
+            "high": float(row["high"]) if row["high"] else None,
+            "low": float(row["low"]) if row["low"] else None,
+            "close": float(row["close"]) if row["close"] else None,
+            "settle": float(row["settle"]) if row["settle"] else None,
             "volume": int(float(row["volume"])) if row["volume"] else None,
         }
     return dict(out)

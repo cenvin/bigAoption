@@ -7,8 +7,8 @@ from pathlib import Path
 
 from . import data as D
 from .engine import Backtest, Settings
-from .report import (write_calibration, write_regimes, write_result,
-                     write_summary)
+from .report import (write_basis, write_calibration, write_regimes,
+                     write_result, write_summary)
 
 
 def cmd_backtest(args: argparse.Namespace) -> None:
@@ -22,8 +22,9 @@ def cmd_backtest(args: argparse.Namespace) -> None:
         settings.index_carry_rate_annual = args.index_carry
     index = D.load_index_daily(args.index)
     options = D.load_option_daily(args.options)
-    engine = Backtest(settings, index, options)
-    gross_engine = Backtest(settings.with_zero_cost(), index, options)
+    futures = D.load_futures_daily(args.futures)
+    engine = Backtest(settings, index, options, futures)
+    gross_engine = Backtest(settings.with_zero_cost(), index, options, futures)
 
     out = Path(args.output)
     results, gross = [], {}
@@ -35,6 +36,7 @@ def cmd_backtest(args: argparse.Namespace) -> None:
     write_summary(results, gross, out)
     write_regimes(results, out)
     write_calibration(results, gross, out, settings.option_multipliers or {})
+    write_basis(results, out)
     print(f"已完成 {len(results)} 个策略，输出目录: {out}")
     if engine.warnings:
         print(f"警告 {len(engine.warnings)} 条，前 5 条：")
@@ -57,6 +59,7 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--config", default="config/strategies.json")
     b.add_argument("--index", default="data/raw/index_daily.csv")
     b.add_argument("--options", default="data/raw/option_daily.csv")
+    b.add_argument("--futures", default="data/raw/futures_daily.csv")
     b.add_argument("--output", default="reports_v2")
     b.add_argument("--fee", type=float, default=None, help="覆盖每手每边手续费")
     b.add_argument("--slippage", type=float, default=None, help="覆盖每边滑点（点）")

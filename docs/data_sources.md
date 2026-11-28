@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | 指数日线 | 东方财富 `push2his.eastmoney.com/api/qt/stock/kline/get` | 000016 / 000300 / 000852 |
 | 期权日线 | 新浪财经 `stock.finance.sina.com.cn/.../FutureOptionAllService.getOptionDayline` | ho / io / mo 各合约 |
+| 股指期货日线 | 新浪财经 `stock2.finance.sina.com.cn/.../InnerFuturesNewService.getDailyKLine` | IH / IF / IM 近月合约 + 连续主力 |
 
 `scripts/fetch_raw_data.py` 会把两者归一化到 `data/raw/index_daily.csv` 与 `data/raw/option_daily.csv`。国内网络通常需要设置 `HTTPS_PROXY`。
 
@@ -28,6 +29,10 @@ v1 使用 akshare 封装的同类接口，并把结果散落在 27 个 JSON 中�
 - 代码用 `config/strategies.json` 的 `option_multipliers` 按品种配置，默认三者都是 100，可随时改。
 
 同时按官方合约修正了 MO 的行权价间距：近月 ≤2500→25、2500~5000→50、5000~10000→100、>10000→200 点。
+
+## 股指期货基差数据
+
+转换 / 反转换必须用**期货远期价**做对冲腿，否则偏差里混着基差。为此新增 IH / IF / IM 近月合约与连续主力日线（`data/raw/futures_daily.csv`），并给出期货版转换策略。年化基差见 `reports_v2/basis.md`。负基差（贴水）会解释现货版转换的系统性亏损。
 
 ## 数据完整性对结论的影响
 

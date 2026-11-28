@@ -55,6 +55,27 @@ def fetch_index(secid: str, beg: str, end: str) -> list[dict]:
     return rows
 
 
+FUTURES_OF = {"HO": "IH", "IO": "IF", "MO": "IM"}
+
+
+def fetch_futures(code: str) -> list[dict]:
+    """新浪中金所股指期货日线（连续合约用主力代码，具体月用 IF2401 形式）。"""
+    url = ("https://stock2.finance.sina.com.cn/futures/api/jsonp.php/"
+           f"var%20_{code}=/InnerFuturesNewService.getDailyKLine?"
+           + urllib.parse.urlencode({"symbol": code, "type": "2026_11_28"}))
+    text = _get(url)
+    start, end = text.find("=("), text.rfind(")")
+    if start < 0 or end < 0:
+        raise ValueError(f"无法解析 {code} 的期货响应")
+    payload = json.loads(text[start + 2:end])
+    rows = []
+    for r in payload:
+        rows.append({"date": r["d"], "open": r["o"], "high": r["h"],
+                     "low": r["l"], "close": r["c"], "settle": r["s"],
+                     "volume": r["v"], "hold": r["p"]})
+    return rows
+
+
 def fetch_option(code: str) -> list[dict]:
     url = ("https://stock.finance.sina.com.cn/futures/api/jsonp.php/"
            f"var%20_{code}2026_11_28=/FutureOptionAllService.getOptionDayline"
@@ -88,6 +109,7 @@ def main() -> None:
         print(f"指数 {product}: {len(rows)} 条", flush=True)
 
     needed: dict[str, tuple[str, str, date, float]] = {}
+    futures_needed: dict[str, tuple[str, date]] = {}
     for spec in settings.strategies:
         product = spec["symbol"]
         tdays = calendars[product]
@@ -103,6 +125,8 @@ def main() -> None:
             expiry = expiries[targ]
             if od is None or expiry > date(settings.end_year, 11, 30):
                 break
+            fcode = f"{FUTURES_OF[product]}{ty % 100:02d}{tm:02d}"
+            futures_needed[fcode] = (product, expiry)
             spot = None
             for row in index_rows:
                 if row["symbol"] == product and row["date"] == od.isoformat():
@@ -134,6 +158,26 @@ def main() -> None:
             print(f"  已抓取 {i}/{len(needed)}", flush=True)
         time.sleep(0.03)
 
+    print(f"需要抓取 {len(futures_needed)} 个月份期货合约 + 3 个连续合约", flush=True)
+    futures_rows: list[dict] = []
+    all_futures = dict(futures_needed)
+    for product, fut in FUTURES_OF.items():
+        all_futures[f"{fut}0"] = (product, None)
+    for code, (product, fut_expiry) in sorted(all_futures.items()):
+        try:
+            bars = fetch_futures(code)
+        except Exception as exc:
+            print(f"  抓取失败期货 {code}: {exc}", flush=True)
+            continue
+        futures_rows.extend({
+            "date": b["date"], "symbol": product, "code": code,
+            "expiry": fut_expiry.isoformat() if fut_expiry else "",
+            "open": b["open"], "high": b["high"], "low": b["low"],
+            "close": b["close"], "settle": b["settle"],
+            "volume": b["volume"], "hold": b["hold"],
+        } for b in bars)
+        time.sleep(0.03)
+
     def write(path: Path, cols: list[str], rows: list[dict]) -> None:
         import csv
         with path.open("w", encoding="utf-8", newline="") as fh:
@@ -146,7 +190,11 @@ def main() -> None:
     write(outdir / "option_daily.csv",
           ["date", "symbol", "code", "expiry", "strike", "cp", "open", "high", "low", "close", "volume"],
           option_rows)
-    print(f"写入 {len(index_rows)} 条指数、{len(option_rows)} 条期权行情", flush=True)
+    write(outdir / "futures_daily.csv",
+          ["date", "symbol", "code", "expiry", "open", "high", "low", "close", "settle", "volume", "hold"],
+          futures_rows)
+    print(f"写入 {len(index_rows)} 条指数、{len(option_rows)} 条期权、"
+          f"{len(futures_rows)} 条期货行情", flush=True)
 
 
 if __name__ == "__main__":

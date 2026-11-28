@@ -115,6 +115,20 @@ class TestEngine(unittest.TestCase):
         self.assertLess(sum(errs) / len(errs), 1500)   # 平均平价偏离
         self.assertLess(max(errs), 4000)               # 极端月份允许更大偏离
 
+    def test_futures_hedged_conversion_converges(self):
+        from bigoption import data as D
+        index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")
+        options = D.load_option_daily(ROOT / "data/raw/option_daily.csv")
+        futures = D.load_futures_daily(ROOT / "data/raw/futures_daily.csv")
+        spec = {"name": "HO_转换期货_月", "symbol": "HO", "kind": "conversion",
+                "use_futures": True, "hold_months": 1}
+        r = Backtest(self.settings.with_zero_cost(), index, options, futures).run(spec)
+        self.assertEqual(len(r.cycles), 36)
+        self.assertTrue(r.metrics["futures_used"])
+        self.assertIsNotNone(r.metrics["avg_basis_annualized"])
+        errs = [abs(c.net + c.carry_cost) for c in r.cycles]
+        self.assertLess(sum(errs) / len(errs), 1500)
+
     def test_collar_legs(self):
         from bigoption import data as D
         index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")
@@ -162,6 +176,37 @@ class TestEngine(unittest.TestCase):
         result = Backtest(self.settings, index, options).run(spec)
         for c in result.cycles:
             self.assertAlmostEqual(c.margin, c.spot * 100 * 0.15, delta=1)
+
+    def test_new_classic_kinds(self):
+        from bigoption.engine import _build_legs
+        from bigoption.model import strike_grid
+        cases = {
+            "broken_wing_butterfly": 3, "long_guts": 2, "short_guts": 2,
+            "call_ratio": 2, "put_backspread": 2,
+            "double_calendar": 4, "double_diagonal": 4,
+        }
+        tdays = sorted({__import__("datetime").date(2025, 1, 1).toordinal() + i
+                        for i in range(400)})
+        tdays = [__import__("datetime").date.fromordinal(x) for x in tdays
+                 if __import__("datetime").date.fromordinal(x).weekday() < 5]
+        for kind, count in cases.items():
+            legs, _ = _build_legs({"kind": kind}, "HO", 2900.0, "202601",
+                                  2026, 1, tdays)
+            self.assertEqual(len(legs), count, kind)
+            strikes = [l.strike for l in legs]
+            self.assertEqual(len(set(strikes)), len(set(strikes)), kind)
+            self.assertTrue(all(l.code.startswith("ho") for l in legs))
+
+    def test_delta_hedge_records_cost(self):
+        from bigoption import data as D
+        index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")
+        options = D.load_option_daily(ROOT / "data/raw/option_daily.csv")
+        spec = {"name": "HO_卖跨式对冲_月", "symbol": "HO", "kind": "straddle",
+                "position": "short", "hold_months": 1, "hedge_delta": True}
+        r = Backtest(self.settings, index, options).run(spec)
+        self.assertEqual(len(r.cycles), 36)
+        self.assertGreater(r.metrics["hedge_cost"], 0)
+        self.assertTrue(all(c.hedge_cost > 0 for c in r.cycles))
 
     def test_iv_snapshot_present(self):
         from bigoption import data as D

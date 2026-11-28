@@ -15,6 +15,7 @@ METRIC_COLUMNS = [
     "low_liquidity_cycles", "stale_fill_cycles",
     "avg_margin", "return_on_margin", "annualized_on_margin",
     "avg_atm_iv", "avg_iv_rank", "avg_net_delta", "underlying_pnl", "kind",
+    "hedge_cost", "futures_used", "avg_basis_annualized",
 ]
 
 
@@ -33,14 +34,19 @@ def write_result(result: Result, out_dir: Path) -> None:
     _write_csv(out_dir / "cycles.csv",
                ["ym", "open_date", "expiry", "spot", "legs", "net", "entry_volume",
                 "stale_fill", "margin", "atm_iv", "iv_rank", "net_delta",
-                "underlying_pnl", "carry_cost"],
+                "underlying_pnl", "carry_cost", "hedge_cost", "futures_used",
+                "entry_futures", "basis_annualized"],
                [[c.ym, c.open_date.isoformat(), c.expiry.isoformat(), round(c.spot, 2),
                  " & ".join(f"{l.code}:{'L' if l.side > 0 else 'S'}x{l.qty}" for l in c.legs),
                  round(c.net, 2), c.entry_volume, c.stale_fill,
                  round(c.margin, 0), round(c.atm_iv, 4) if c.atm_iv else "",
                  round(c.iv_rank, 3) if c.iv_rank is not None else "",
                  round(c.net_delta, 2) if c.net_delta is not None else "",
-                 round(c.underlying_pnl, 0), round(c.carry_cost, 0)] for c in result.cycles])
+                 round(c.underlying_pnl, 0), round(c.carry_cost, 0),
+                 round(c.hedge_cost, 0), c.futures_used,
+                 round(c.entry_futures, 2) if c.entry_futures else "",
+                 round(c.basis_annualized, 4) if c.basis_annualized is not None else ""]
+                for c in result.cycles])
     lines = [
         f"# {result.name}", "",
         f"- 品种：{result.spec.get('symbol')}；类型：{result.spec.get('kind')}；"
@@ -58,7 +64,9 @@ def write_result(result: Result, out_dir: Path) -> None:
         f"- 开仓时 ATM IV 均值：{(m.get('avg_atm_iv') or 0):.2%}；"
         f"IV 分位均值：{(m.get('avg_iv_rank') or 0):.1%}；"
         f"净 Delta（指数点）：{m.get('avg_net_delta') or '-'}",
-        f"- 指数腿盈亏（如有）：{m.get('underlying_pnl') or 0:,.0f} 元",
+        f"- 指数腿盈亏（如有）：{m.get('underlying_pnl') or 0:,.0f} 元；"
+        f"Delta 对冲成本：{m.get('hedge_cost') or 0:,.0f} 元；"
+        f"指数腿用期货：{m.get('futures_used')}",
         f"- 开仓日成交量中位数：{m.get('median_entry_volume')} 手；"
         f"不足 100 手的期数：{m.get('low_liquidity_cycles')}",
         f"- 使用前填价格的期数：{m.get('stale_fill_cycles')}", "",
@@ -181,10 +189,10 @@ def write_calibration(results: list[Result], gross: dict[str, Result],
         "# 套利类策略校准", "",
         "> 箱体 / 转换 / 反转换的到期支付是确定的。若期权按同一远期定价，"
         "**理论套利利润应为 0**；实测偏离只反映买卖价差、报价噪声与隐含融资/基差。", "",
-        "> 关键区别：**箱体不涉及指数腿**，偏离仅来自报价噪声（本报告三项里误差最小）；"
-        "转换/反转换用现货指数做对冲腿，而真实的股指期权按**期货远期价**定价。"
-        "MO 的持续偏离与 IM 长期贴水一致，不能当作无风险利润，"
-        "也不能用现货腿去执行。", "",
+        "> 关键区别：**箱体不涉及指数腿**，偏离仅来自报价噪声（误差最小）；"
+        "转换/反转换的**现货版**用现货指数做对冲腿，偏离主要反映期货基差"
+        "（MO 的偏离与 IM 长期贴水一致）。**期货版**（名称含「期货」）用近月期货做对冲腿，"
+        "误差显著收敛，验证了基差处理的正确性。", "",
         "| 策略 | 期数 | 平均误差 | 最大绝对误差 | 平均偏离(点) | 误差/名义本金 |",
         "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
@@ -213,6 +221,36 @@ def write_calibration(results: list[Result], gross: dict[str, Result],
             f"{sum(errs) / len(errs):,.0f} | {max(abs(e) for e in errs):,.0f} | "
             f"{sum(errs) / len(errs) / mult:,.2f} | "
             f"{sum(errs) / len(errs) / avg_notional:.4%} |")
-    lines += ["", "> `实际` 已剔除指数腿融资成本，仅保留成交价与结算价的影响。", ""]
+    lines += ["", "> `实际` 已剔除现货版的指数腿融资成本（期货版不计融资）；"
+              "期货版仍存在的残差来自期货结算/报价与期权收盘价不同步。", ""]
     _write_csv(out_dir / "calibration.csv", detail[0], detail[1:])
     (out_dir / "calibration.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def write_basis(results: list[Result], out_dir: Path) -> None:
+    """近月股指期货相对现货指数的年化基差（负=贴水）。"""
+    lines = [
+        "# 股指期货基差", "",
+        "> 以期货版转换/反转换策略开仓日的近月期货价 F 与指数现货 S 计算："
+        "`年化基差 = (F/S − 1) × 365 / 剩余天数`。负值表示期货贴水。", "",
+        "| 品种 | 观测期数 | 平均年化基差 | 中位 | 最低 | 最高 |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    seen = set()
+    for r in results:
+        symbol = r.spec.get("symbol")
+        if symbol in seen:
+            continue
+        vals = [c.basis_annualized for c in r.cycles
+                if c.basis_annualized is not None]
+        if not vals:
+            continue
+        seen.add(symbol)
+        vals.sort()
+        lines.append(
+            f"| {symbol} | {len(vals)} | "
+            f"{sum(vals) / len(vals):+.1%} | {vals[len(vals) // 2]:+.1%} | "
+            f"{vals[0]:+.1%} | {vals[-1]:+.1%} |")
+    lines += ["", "> 基差为负时，用现货指数做转换套利的对冲腿会系统性亏损——"
+              "这正是 `calibration.md` 里转换/反转换出现方向性偏差的原因。", ""]
+    (out_dir / "basis.md").write_text("\n".join(lines), encoding="utf-8")

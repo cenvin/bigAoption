@@ -998,6 +998,243 @@
       "symbol": "MO",
       "kind": "jelly_roll",
       "hold_months": 1
+    },
+    {
+      "name": "HO_破翼蝶式_月",
+      "symbol": "HO",
+      "kind": "broken_wing_butterfly",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_买入Guts_月",
+      "symbol": "HO",
+      "kind": "long_guts",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_卖出Guts_月",
+      "symbol": "HO",
+      "kind": "short_guts",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_认购比率_月",
+      "symbol": "HO",
+      "kind": "call_ratio",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_认沽反向比率_月",
+      "symbol": "HO",
+      "kind": "put_backspread",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_双日历_月",
+      "symbol": "HO",
+      "kind": "double_calendar",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_双对角_月",
+      "symbol": "HO",
+      "kind": "double_diagonal",
+      "hold_months": 1
+    },
+    {
+      "name": "HO_卖跨式对冲_月",
+      "symbol": "HO",
+      "kind": "straddle",
+      "hold_months": 1,
+      "position": "short",
+      "hedge_delta": true
+    },
+    {
+      "name": "HO_卖宽跨式对冲_月",
+      "symbol": "HO",
+      "kind": "strangle",
+      "hold_months": 1,
+      "position": "short",
+      "hedge_delta": true
+    },
+    {
+      "name": "HO_铁鹰对冲_月",
+      "symbol": "HO",
+      "kind": "iron_condor",
+      "hold_months": 1,
+      "hedge_delta": true
+    },
+    {
+      "name": "HO_转换期货_月",
+      "symbol": "HO",
+      "kind": "conversion",
+      "hold_months": 1,
+      "use_futures": true
+    },
+    {
+      "name": "HO_反转换期货_月",
+      "symbol": "HO",
+      "kind": "reversal",
+      "hold_months": 1,
+      "use_futures": true
+    },
+    {
+      "name": "IO_破翼蝶式_月",
+      "symbol": "IO",
+      "kind": "broken_wing_butterfly",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_买入Guts_月",
+      "symbol": "IO",
+      "kind": "long_guts",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_卖出Guts_月",
+      "symbol": "IO",
+      "kind": "short_guts",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_认购比率_月",
+      "symbol": "IO",
+      "kind": "call_ratio",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_认沽反向比率_月",
+      "symbol": "IO",
+      "kind": "put_backspread",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_双日历_月",
+      "symbol": "IO",
+      "kind": "double_calendar",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_双对角_月",
+      "symbol": "IO",
+      "kind": "double_diagonal",
+      "hold_months": 1
+    },
+    {
+      "name": "IO_卖跨式对冲_月",
+      "symbol": "IO",
+      "kind": "straddle",
+      "hold_months": 1,
+      "position": "short",
+      "hedge_delta": true
+    },
+    {
+      "name": "IO_卖宽跨式对冲_月",
+      "symbol": "IO",
+      "kind": "strangle",
+      "hold_months": 1,
+      "position": "short",
+      "hedge_delta": true
+    },
+    {
+      "name": "IO_铁鹰对冲_月",
+      "symbol": "IO",
+      "kind": "iron_condor",
+      "hold_months": 1,
+      "hedge_delta": true
+    },
+    {
+      "name": "IO_转换期货_月",
+      "symbol": "IO",
+      "kind": "conversion",
+      "hold_months": 1,
+      "use_futures": true
+    },
+    {
+      "name": "IO_反转换期货_月",
+      "symbol": "IO",
+      "kind": "reversal",
+      "hold_months": 1,
+      "use_futures": true
+    },
+    {
+      "name": "MO_破翼蝶式_月",
+      "symbol": "MO",
+      "kind": "broken_wing_butterfly",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_买入Guts_月",
+      "symbol": "MO",
+      "kind": "long_guts",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_卖出Guts_月",
+      "symbol": "MO",
+      "kind": "short_guts",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_认购比率_月",
+      "symbol": "MO",
+      "kind": "call_ratio",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_认沽反向比率_月",
+      "symbol": "MO",
+      "kind": "put_backspread",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_双日历_月",
+      "symbol": "MO",
+      "kind": "double_calendar",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_双对角_月",
+      "symbol": "MO",
+      "kind": "double_diagonal",
+      "hold_months": 1
+    },
+    {
+      "name": "MO_卖跨式对冲_月",
+      "symbol": "MO",
+      "kind": "straddle",
+      "hold_months": 1,
+      "position": "short",
+      "hedge_delta": true
+    },
+    {
+      "name": "MO_卖宽跨式对冲_月",
+      "symbol": "MO",
+      "kind": "strangle",
+      "hold_months": 1,
+      "position": "short",
+      "hedge_delta": true
+    },
+    {
+      "name": "MO_铁鹰对冲_月",
+      "symbol": "MO",
+      "kind": "iron_condor",
+      "hold_months": 1,
+      "hedge_delta": true
+    },
+    {
+      "name": "MO_转换期货_月",
+      "symbol": "MO",
+      "kind": "conversion",
+      "hold_months": 1,
+      "use_futures": true
+    },
+    {
+      "name": "MO_反转换期货_月",
+      "symbol": "MO",
+      "kind": "reversal",
+      "hold_months": 1,
+      "use_futures": true
     }
   ],
   "option_multipliers": {
@@ -1006,5 +1243,7 @@
     "MO": 100
   },
   "risk_free_rate": 0.02,
-  "index_carry_rate_annual": 0.03
+  "index_carry_rate_annual": 0.03,
+  "hedge_cost_points_per_unit": 0.7,
+  "hedge_threshold_units": 0.2
 }

@@ -64,6 +64,13 @@ def compute_metrics(result: Result, initial_capital: float, multiplier: float = 
         "avg_iv_rank": round(statistics.mean(ranks), 4) if ranks else None,
         "avg_net_delta": round(statistics.mean(deltas), 2) if deltas else None,
         "underlying_pnl": round(sum(c.underlying_pnl for c in result.cycles), 0),
+        "hedge_cost": round(sum(c.hedge_cost for c in result.cycles), 0),
+        "futures_used": any(c.futures_used for c in result.cycles),
+        "avg_basis_annualized": (round(statistics.mean(
+            [c.basis_annualized for c in result.cycles
+             if c.basis_annualized is not None]), 4)
+            if any(c.basis_annualized is not None for c in result.cycles)
+            else None),
         "median_entry_volume": statistics.median(
             [c.entry_volume for c in result.cycles if c.entry_volume is not None]
         ) if any(c.entry_volume is not None for c in result.cycles) else None,
