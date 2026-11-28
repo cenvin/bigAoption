@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>裸卖上证50Put 最优机械策略筛选</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2329;line-height:1.6;padding:32px 20px}
+.wrap{max-width:1200px;margin:0 auto}
+h1{font-size:25px;font-weight:700}.sub{color:#6b7280;font-size:13px;margin-top:6px}
+.card{background:#fff;border:1px solid #e8eaed;border-radius:14px;padding:24px 26px;margin-top:20px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+h2{font-size:17px;font-weight:650;margin-bottom:4px}.note{font-size:12px;color:#9ca3af;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+th{background:#fafbfc;color:#6b7280;font-weight:600;font-size:11px;padding:9px 6px;text-align:center;border-bottom:1px solid #e8eaed;white-space:nowrap}
+td{padding:7px 6px;text-align:center;border-bottom:1px solid #f0f1f3;white-space:nowrap}
+tr:hover td{background:#fafbfc}.mono{font-variant-numeric:tabular-nums}
+ul{margin-left:20px;font-size:13.5px;color:#374151}li{margin:7px 0}
+.hl{background:#fff7f7;border-left:3px solid #d9363e;padding:12px 16px;border-radius:0 8px 8px 0;font-size:13.5px;margin-top:14px}
+.hl2{background:#f0faf4;border-left:3px solid #1a9c5b;padding:12px 16px;border-radius:0 8px 8px 0;font-size:13.5px;margin-top:14px}
+.winners{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:18px}
+.win{border:1px solid #e8eaed;border-radius:12px;padding:18px 20px;background:#fafbfc}
+.win .t{font-size:12px;color:#6b7280}.win .n{font-size:19px;font-weight:700;margin:6px 0}
+.win .v{font-size:13px;color:#374151;font-variant-numeric:tabular-nums}
+.foot{text-align:center;color:#9ca3af;font-size:11px;margin-top:28px}
+@media(max-width:760px){.winners{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+
+<h1>裸卖上证50 Put · 最优机械策略筛选</h1>
+<div class="sub">候选池30种 = 实值/虚值 × 1-5档 × 按月/隔月/隔两月移仓　|　评估窗口1年/2年/3年　|　单手·持有到期次日开新仓　|　2023-12 → 2026-11</div>
+
+<div class="card">
+<h2>四个维度的最佳策略</h2>
+<div class="note">"最好"取决于目标——绝对收益、风险调整后收益、跨年稳定性，三者并不指向同一策略</div>
+<div class="winners">
+<div class="win"><div class="t">🏆 3年绝对收益最高</div><div class="n" style="color:#d9363e">实值3档·持3月</div>
+<div class="v">累计 <b>+82,972.0</b> 元 · 回撤 7,960 · 收益/回撤比 <b>10.42</b> · 胜率 9/11</div></div>
+<div class="win"><div class="t">⚖️ 收益/回撤比最高</div><div class="n" style="color:#d9363e">虚值5档·持1月</div>
+<div class="v">累计 +15,071.0 元 · 回撤仅 <b>1,114</b> · 比 <b>13.53</b> · 胜率 34/36</div></div>
+<div class="win"><div class="t">🛡️ 跨年最稳(最小年化最高)</div><div class="n" style="color:#1a9c5b">实值1档·持1月</div>
+<div class="v">1/2/3年年化 21,104/33,088/22,403 · 回撤 18,193</div></div>
+<div class="win" style="background:#fff8ec;border-color:#f0d9a0"><div class="t">⭐ 综合评分最高(推荐)</div><div class="n" style="color:#d9363e">实值1档·持1月</div>
+<div class="v">收益30%+风险调整35%+稳健35%加权 · 累计 +67,209.0 · 回撤 18,193 · 比 3.69</div></div>
+</div>
+</div>
+
+<div class="card">
+<h2>候选策略资金曲线（关键策略）</h2>
+<div class="note">横轴为交易序号（非时间，因各策略交易频率不同），纵轴为累计盈亏</div>
+<svg viewBox="0 0 1060 360" width="100%" style="display:block"><line x1="60" y1="318.0" x2="910" y2="318.0" stroke="#eceff3" stroke-dasharray="4 4"/><text x="52" y="322.0" text-anchor="end" font-size="10" fill="#9ca3af">-13,751</text><line x1="60" y1="277.4" x2="910" y2="277.4" stroke="#eceff3" stroke-dasharray="4 4"/><text x="52" y="281.4" text-anchor="end" font-size="10" fill="#9ca3af">0</text><line x1="60" y1="20.0" x2="910" y2="20.0" stroke="#eceff3" stroke-dasharray="4 4"/><text x="52" y="24.0" text-anchor="end" font-size="10" fill="#9ca3af">87,265</text><line x1="60" y1="148.7" x2="910" y2="148.7" stroke="#eceff3" stroke-dasharray="4 4"/><text x="52" y="152.7" text-anchor="end" font-size="10" fill="#9ca3af">43,632</text><polyline points="60.0,274.8 145.0,237.9 230.0,206.9 315.0,192.0 400.0,168.9 485.0,112.2 570.0,59.7 655.0,20.0 740.0,43.5 825.0,31.6 910.0,32.7" fill="none" stroke="#d9363e" stroke-width="2.5" opacity="0.9"/><polyline points="60.0,318.0 84.3,310.2 108.6,287.2 132.9,269.7 157.1,260.6 181.4,250.2 205.7,277.6 230.0,258.1 254.3,275.1 278.6,303.8 302.9,294.0 327.1,274.4 351.4,264.6 375.7,278.8 400.0,260.9 424.3,250.6 448.6,249.9 472.9,228.0 497.1,226.7 521.4,208.6 545.7,190.7 570.0,171.1 594.3,150.2 618.6,141.4 642.9,117.7 667.1,101.4 691.4,99.6 715.7,143.6 740.0,121.3 764.3,106.6 788.6,85.4 812.9,94.3 837.1,81.8 861.4,71.7 885.7,96.5 910.0,79.2" fill="none" stroke="#3b6fd4" stroke-width="2.5" opacity="0.9"/><line x1="918" y1="34" x2="938" y2="34" stroke="#d9363e" stroke-width="3"/><text x="944" y="38" font-size="10.5" fill="#4b5563">实值3档·持3月</text><line x1="918" y1="62" x2="938" y2="62" stroke="#3b6fd4" stroke-width="3"/><text x="944" y="66" font-size="10.5" fill="#4b5563">实值1档·持1月</text></svg>
+</div>
+
+<div class="card">
+<h2>综合评分 TOP15</h2>
+<div class="note">评分 = 3年收益(30%) + 收益/回撤比(35%) + 跨年最小年化(35%，按样本量加权)。样本量小的长周期策略在稳健项打折</div>
+<table><thead><tr><th>#</th><th>策略</th><th>综合分</th><th>3年累计</th><th>最大回撤</th><th>收益/回撤</th><th>胜率</th><th>最小年化</th></tr></thead>
+<tbody><tr style="background:#fff8ec"><td class="mono">1</td><td class="mono" style="text-align:left">实值1档·持1月</td>
+<td class="mono" style="font-weight:700;color:#d9363e">72.2</td>
+<td class="mono">+67,209.0</td><td class="mono" style="color:#1a9c5b">-18,193</td>
+<td class="mono">3.69</td><td class="mono">28/36</td>
+<td class="mono">21,104</td></tr><tr><td class="mono">2</td><td class="mono" style="text-align:left">实值3档·持3月</td>
+<td class="mono" style="font-weight:700;color:#d9363e">69.6</td>
+<td class="mono">+82,972.0</td><td class="mono" style="color:#1a9c5b">-7,960</td>
+<td class="mono">10.42</td><td class="mono">9/11</td>
+<td class="mono">9,159</td></tr><tr><td class="mono">3</td><td class="mono" style="text-align:left">实值4档·持3月</td>
+<td class="mono" style="font-weight:700;color:#d9363e">68.1</td>
+<td class="mono">+79,205.0</td><td class="mono" style="color:#1a9c5b">-7,680</td>
+<td class="mono">10.31</td><td class="mono">8/10</td>
+<td class="mono">9,787</td></tr><tr><td class="mono">4</td><td class="mono" style="text-align:left">虚值1档·持1月</td>
+<td class="mono" style="font-weight:700;color:#d9363e">66.8</td>
+<td class="mono">+58,591.0</td><td class="mono" style="color:#1a9c5b">-15,513</td>
+<td class="mono">3.78</td><td class="mono">28/36</td>
+<td class="mono">19,530</td></tr><tr><td class="mono">5</td><td class="mono" style="text-align:left">实值2档·持1月</td>
+<td class="mono" style="font-weight:700;color:#d9363e">64.9</td>
+<td class="mono">+67,411.0</td><td class="mono" style="color:#1a9c5b">-19,093</td>
+<td class="mono">3.53</td><td class="mono">25/36</td>
+<td class="mono">17,014</td></tr><tr><td class="mono">6</td><td class="mono" style="text-align:left">实值2档·持3月</td>
+<td class="mono" style="font-weight:700;color:#d9363e">63.6</td>
+<td class="mono">+77,849.0</td><td class="mono" style="color:#1a9c5b">-9,655</td>
+<td class="mono">8.06</td><td class="mono">9/12</td>
+<td class="mono">13,079</td></tr><tr><td class="mono">7</td><td class="mono" style="text-align:left">虚值2档·持3月</td>
+<td class="mono" style="font-weight:700;color:#d9363e">62.9</td>
+<td class="mono">+59,712.0</td><td class="mono" style="color:#1a9c5b">-6,895</td>
+<td class="mono">8.66</td><td class="mono">11/12</td>
+<td class="mono">19,904</td></tr><tr><td class="mono">8</td><td class="mono" style="text-align:left">实值3档·持1月</td>
+<td class="mono" style="font-weight:700;color:#d9363e">62.0</td>
+<td class="mono">+78,585.0</td><td class="mono" style="color:#1a9c5b">-21,854</td>
+<td class="mono">3.60</td><td class="mono">24/36</td>
+<td class="mono">12,659</td></tr><tr><td class="mono">9</td><td class="mono" style="text-align:left">实值4档·持1月</td>
+<td class="mono" style="font-weight:700;color:#d9363e">60.0</td>
+<td class="mono">+75,952.0</td><td class="mono" style="color:#1a9c5b">-21,354</td>
+<td class="mono">3.56</td><td class="mono">23/36</td>
+<td class="mono">12,106</td></tr><tr><td class="mono">10</td><td class="mono" style="text-align:left">实值1档·持3月</td>
+<td class="mono" style="font-weight:700;color:#d9363e">59.1</td>
+<td class="mono">+69,171.0</td><td class="mono" style="color:#1a9c5b">-9,655</td>
+<td class="mono">7.16</td><td class="mono">9/12</td>
+<td class="mono">16,367</td></tr><tr><td class="mono">11</td><td class="mono" style="text-align:left">虚值1档·持3月</td>
+<td class="mono" style="font-weight:700;color:#d9363e">59.0</td>
+<td class="mono">+59,987.0</td><td class="mono" style="color:#1a9c5b">-7,915</td>
+<td class="mono">7.58</td><td class="mono">10/12</td>
+<td class="mono">19,427</td></tr><tr><td class="mono">12</td><td class="mono" style="text-align:left">虚值3档·持3月</td>
+<td class="mono" style="font-weight:700;color:#d9363e">52.0</td>
+<td class="mono">+42,785.0</td><td class="mono" style="color:#1a9c5b">-5,235</td>
+<td class="mono">8.17</td><td class="mono">11/12</td>
+<td class="mono">14,262</td></tr><tr><td class="mono">13</td><td class="mono" style="text-align:left">虚值4档·持3月</td>
+<td class="mono" style="font-weight:700;color:#d9363e">50.5</td>
+<td class="mono">+33,805.0</td><td class="mono" style="color:#1a9c5b">-3,695</td>
+<td class="mono">9.15</td><td class="mono">11/12</td>
+<td class="mono">11,268</td></tr><tr><td class="mono">14</td><td class="mono" style="text-align:left">虚值5档·持3月</td>
+<td class="mono" style="font-weight:700;color:#d9363e">49.6</td>
+<td class="mono">+26,825.0</td><td class="mono" style="color:#1a9c5b">-2,235</td>
+<td class="mono">12.00</td><td class="mono">11/12</td>
+<td class="mono">8,942</td></tr><tr><td class="mono">15</td><td class="mono" style="text-align:left">虚值5档·持1月</td>
+<td class="mono" style="font-weight:700;color:#d9363e">48.8</td>
+<td class="mono">+15,071.0</td><td class="mono" style="color:#1a9c5b">-1,114</td>
+<td class="mono">13.53</td><td class="mono">34/36</td>
+<td class="mono">5,024</td></tr></tbody></table>
+</div>
+
+<div class="card">
+<h2>全策略矩阵（30种）</h2>
+<div class="note">各窗口累计收益（元）。注意：持2月/3月策略在1年窗口只有6/4笔交易，短窗口数据仅供参考</div>
+<table><thead><tr><th style="text-align:left">策略</th><th>近1年</th><th>近2年</th><th>近3年</th><th>3年回撤</th><th>3年比</th><th>胜率</th></tr></thead>
+<tbody><tr><td class="mono" style="text-align:left">实值1档·持1月 ★</td>
+<td class="mono" style="color:#d9363e">+21,104.0</td><td class="mono" style="color:#d9363e">+66,176.0</td><td class="mono" style="color:#d9363e">+67,209.0</td>
+<td class="mono" style="color:#1a9c5b">-18,193</td><td class="mono">3.69</td>
+<td class="mono">28/36</td></tr><tr><td class="mono" style="text-align:left">实值2档·持1月</td>
+<td class="mono" style="color:#d9363e">+17,014.0</td><td class="mono" style="color:#d9363e">+65,758.0</td><td class="mono" style="color:#d9363e">+67,411.0</td>
+<td class="mono" style="color:#1a9c5b">-19,093</td><td class="mono">3.53</td>
+<td class="mono">25/36</td></tr><tr><td class="mono" style="text-align:left">实值3档·持1月</td>
+<td class="mono" style="color:#d9363e">+12,659.0</td><td class="mono" style="color:#d9363e">+55,953.0</td><td class="mono" style="color:#d9363e">+78,585.0</td>
+<td class="mono" style="color:#1a9c5b">-21,854</td><td class="mono">3.60</td>
+<td class="mono">24/36</td></tr><tr><td class="mono" style="text-align:left">实值4档·持1月</td>
+<td class="mono" style="color:#d9363e">+12,106.0</td><td class="mono" style="color:#d9363e">+49,960.0</td><td class="mono" style="color:#d9363e">+75,952.0</td>
+<td class="mono" style="color:#1a9c5b">-21,354</td><td class="mono">3.56</td>
+<td class="mono">23/36</td></tr><tr><td class="mono" style="text-align:left">实值5档·持1月</td>
+<td class="mono" style="color:#d9363e">+6,606.0</td><td class="mono" style="color:#d9363e">+41,200.0</td><td class="mono" style="color:#d9363e">+48,549.0</td>
+<td class="mono" style="color:#1a9c5b">-23,314</td><td class="mono">2.08</td>
+<td class="mono">22/36</td></tr><tr><td class="mono" style="text-align:left">实值1档·持2月</td>
+<td class="mono" style="color:#d9363e">+10,423.0</td><td class="mono" style="color:#d9363e">+55,272.0</td><td class="mono" style="color:#d9363e">+49,791.0</td>
+<td class="mono" style="color:#1a9c5b">-15,315</td><td class="mono">3.25</td>
+<td class="mono">11/18</td></tr><tr><td class="mono" style="text-align:left">实值2档·持2月</td>
+<td class="mono" style="color:#d9363e">+11,643.0</td><td class="mono" style="color:#d9363e">+60,295.0</td><td class="mono" style="color:#d9363e">+56,754.0</td>
+<td class="mono" style="color:#1a9c5b">-17,155</td><td class="mono">3.31</td>
+<td class="mono">11/18</td></tr><tr><td class="mono" style="text-align:left">实值3档·持2月</td>
+<td class="mono" style="color:#d9363e">+14,479.0</td><td class="mono" style="color:#d9363e">+64,327.0</td><td class="mono" style="color:#d9363e">+65,166.0</td>
+<td class="mono" style="color:#1a9c5b">-18,995</td><td class="mono">3.43</td>
+<td class="mono">11/18</td></tr><tr><td class="mono" style="text-align:left">实值4档·持2月</td>
+<td class="mono" style="color:#d9363e">+9,759.0</td><td class="mono" style="color:#d9363e">+54,001.0</td><td class="mono" style="color:#d9363e">+57,997.0</td>
+<td class="mono" style="color:#1a9c5b">-20,235</td><td class="mono">2.87</td>
+<td class="mono">11/18</td></tr><tr><td class="mono" style="text-align:left">实值5档·持2月</td>
+<td class="mono" style="color:#d9363e">+12,859.0</td><td class="mono" style="color:#d9363e">+54,541.0</td><td class="mono" style="color:#d9363e">+58,757.0</td>
+<td class="mono" style="color:#1a9c5b">-21,655</td><td class="mono">2.71</td>
+<td class="mono">11/18</td></tr><tr><td class="mono" style="text-align:left">实值1档·持3月</td>
+<td class="mono" style="color:#d9363e">+16,367.0</td><td class="mono" style="color:#d9363e">+61,131.0</td><td class="mono" style="color:#d9363e">+69,171.0</td>
+<td class="mono" style="color:#1a9c5b">-9,655</td><td class="mono">7.16</td>
+<td class="mono">9/12</td></tr><tr><td class="mono" style="text-align:left">实值2档·持3月</td>
+<td class="mono" style="color:#d9363e">+13,079.0</td><td class="mono" style="color:#d9363e">+65,129.0</td><td class="mono" style="color:#d9363e">+77,849.0</td>
+<td class="mono" style="color:#1a9c5b">-9,655</td><td class="mono">8.06</td>
+<td class="mono">9/12</td></tr><tr><td class="mono" style="text-align:left">实值3档·持3月</td>
+<td class="mono" style="color:#d9363e">+9,159.0</td><td class="mono" style="color:#d9363e">+59,057.0</td><td class="mono" style="color:#d9363e">+82,972.0</td>
+<td class="mono" style="color:#1a9c5b">-7,960</td><td class="mono">10.42</td>
+<td class="mono">9/11</td></tr><tr><td class="mono" style="text-align:left">实值4档·持3月</td>
+<td class="mono" style="color:#d9363e">+9,787.0</td><td class="mono" style="color:#d9363e">+55,950.0</td><td class="mono" style="color:#d9363e">+79,205.0</td>
+<td class="mono" style="color:#1a9c5b">-7,680</td><td class="mono">10.31</td>
+<td class="mono">8/10</td></tr><tr><td class="mono" style="text-align:left">实值5档·持3月</td>
+<td class="mono">-</td><td class="mono" style="color:#d9363e">+31,683.0</td><td class="mono" style="color:#d9363e">+43,983.0</td>
+<td class="mono" style="color:#1a9c5b">-14,495</td><td class="mono">3.03</td>
+<td class="mono">6/9</td></tr><tr><td class="mono" style="text-align:left">虚值1档·持1月</td>
+<td class="mono" style="color:#d9363e">+19,734.0</td><td class="mono" style="color:#d9363e">+57,261.0</td><td class="mono" style="color:#d9363e">+58,591.0</td>
+<td class="mono" style="color:#1a9c5b">-15,513</td><td class="mono">3.78</td>
+<td class="mono">28/36</td></tr><tr><td class="mono" style="text-align:left">虚值2档·持1月</td>
+<td class="mono" style="color:#d9363e">+15,927.0</td><td class="mono" style="color:#d9363e">+39,696.0</td><td class="mono" style="color:#d9363e">+37,132.0</td>
+<td class="mono" style="color:#1a9c5b">-12,553</td><td class="mono">2.96</td>
+<td class="mono">30/36</td></tr><tr><td class="mono" style="text-align:left">虚值3档·持1月</td>
+<td class="mono" style="color:#d9363e">+12,966.0</td><td class="mono" style="color:#d9363e">+26,826.0</td><td class="mono" style="color:#d9363e">+23,762.0</td>
+<td class="mono" style="color:#1a9c5b">-8,473</td><td class="mono">2.80</td>
+<td class="mono">31/36</td></tr><tr><td class="mono" style="text-align:left">虚值4档·持1月</td>
+<td class="mono" style="color:#d9363e">+10,266.0</td><td class="mono" style="color:#d9363e">+17,866.0</td><td class="mono" style="color:#d9363e">+16,982.0</td>
+<td class="mono" style="color:#1a9c5b">-3,413</td><td class="mono">4.98</td>
+<td class="mono">32/36</td></tr><tr><td class="mono" style="text-align:left">虚值5档·持1月</td>
+<td class="mono" style="color:#d9363e">+7,620.0</td><td class="mono" style="color:#d9363e">+12,640.0</td><td class="mono" style="color:#d9363e">+15,071.0</td>
+<td class="mono" style="color:#1a9c5b">-1,114</td><td class="mono">13.53</td>
+<td class="mono">34/36</td></tr><tr><td class="mono" style="text-align:left">虚值1档·持2月</td>
+<td class="mono" style="color:#d9363e">+13,983.0</td><td class="mono" style="color:#d9363e">+47,412.0</td><td class="mono" style="color:#d9363e">+42,611.0</td>
+<td class="mono" style="color:#1a9c5b">-13,734</td><td class="mono">3.10</td>
+<td class="mono">14/18</td></tr><tr><td class="mono" style="text-align:left">虚值2档·持2月</td>
+<td class="mono" style="color:#d9363e">+20,185.0</td><td class="mono" style="color:#d9363e">+45,454.0</td><td class="mono" style="color:#d9363e">+40,833.0</td>
+<td class="mono" style="color:#1a9c5b">-12,654</td><td class="mono">3.23</td>
+<td class="mono">15/18</td></tr><tr><td class="mono" style="text-align:left">虚值3档·持2月</td>
+<td class="mono" style="color:#d9363e">+18,946.0</td><td class="mono" style="color:#d9363e">+37,466.0</td><td class="mono" style="color:#d9363e">+33,806.0</td>
+<td class="mono" style="color:#1a9c5b">-10,954</td><td class="mono">3.09</td>
+<td class="mono">15/18</td></tr><tr><td class="mono" style="text-align:left">虚值4档·持2月</td>
+<td class="mono" style="color:#d9363e">+18,046.0</td><td class="mono" style="color:#d9363e">+30,506.0</td><td class="mono" style="color:#d9363e">+26,826.0</td>
+<td class="mono" style="color:#1a9c5b">-9,414</td><td class="mono">2.85</td>
+<td class="mono">16/18</td></tr><tr><td class="mono" style="text-align:left">虚值5档·持2月</td>
+<td class="mono" style="color:#d9363e">+12,820.0</td><td class="mono" style="color:#d9363e">+21,820.0</td><td class="mono" style="color:#d9363e">+19,640.0</td>
+<td class="mono" style="color:#1a9c5b">-7,274</td><td class="mono">2.70</td>
+<td class="mono">16/18</td></tr><tr><td class="mono" style="text-align:left">虚值1档·持3月</td>
+<td class="mono" style="color:#d9363e">+19,427.0</td><td class="mono" style="color:#d9363e">+50,187.0</td><td class="mono" style="color:#d9363e">+59,987.0</td>
+<td class="mono" style="color:#1a9c5b">-7,915</td><td class="mono">7.58</td>
+<td class="mono">10/12</td></tr><tr><td class="mono" style="text-align:left">虚值2档·持3月</td>
+<td class="mono" style="color:#d9363e">+23,672.0</td><td class="mono" style="color:#d9363e">+49,032.0</td><td class="mono" style="color:#d9363e">+59,712.0</td>
+<td class="mono" style="color:#1a9c5b">-6,895</td><td class="mono">8.66</td>
+<td class="mono">11/12</td></tr><tr><td class="mono" style="text-align:left">虚值3档·持3月</td>
+<td class="mono" style="color:#d9363e">+18,120.0</td><td class="mono" style="color:#d9363e">+36,260.0</td><td class="mono" style="color:#d9363e">+42,785.0</td>
+<td class="mono" style="color:#1a9c5b">-5,235</td><td class="mono">8.17</td>
+<td class="mono">11/12</td></tr><tr><td class="mono" style="text-align:left">虚值4档·持3月</td>
+<td class="mono" style="color:#d9363e">+13,920.0</td><td class="mono" style="color:#d9363e">+26,720.0</td><td class="mono" style="color:#d9363e">+33,805.0</td>
+<td class="mono" style="color:#1a9c5b">-3,695</td><td class="mono">9.15</td>
+<td class="mono">11/12</td></tr><tr><td class="mono" style="text-align:left">虚值5档·持3月</td>
+<td class="mono" style="color:#d9363e">+9,160.0</td><td class="mono" style="color:#d9363e">+20,260.0</td><td class="mono" style="color:#d9363e">+26,825.0</td>
+<td class="mono" style="color:#1a9c5b">-2,235</td><td class="mono">12.00</td>
+<td class="mono">11/12</td></tr></tbody></table>
+</div>
+
+<div class="card">
+<h2>结论：什么是"最好的机械策略"</h2>
+<ul>
+<li><b>若只看绝对收益：</b>实值3档·持3月，3年 +82,972.0元、回撤仅 7,960——这是"高收益+低回撤"的最佳组合，收益/回撤比高达 10.42。代价是每月只交易1次（一年4次），单笔金额大、持仓周期长。</li>
+<li><b>风险调整后最优：虚值5档·持1月</b>，收益/回撤比 13.53 全场最高，回撤仅 1,114元、胜率 34/36。但需注意：它3年只赚 +15,071.0元（月均约400元），高比值来自"几乎不赔付"的极小回撤，属于极端保守型——适合当" enhancement 增强"而非主策略。真正在"可观收益+低回撤"间平衡的是实3档持3月（比10.42、收益8.3万）。</li>
+<li><b>若要跨年一致稳定：</b>实值1档·持1月，1/2/3年年化收益都在 21,104以上，是唯一在三个窗口都不"挑行情"的策略。</li>
+<li><b>综合推荐：</b>实值1档·持1月。它在收益、回撤、稳定性上取得最佳平衡。</li>
+</ul>
+<div class="hl"><b>规律总结：</b>①<b>拉长周期 > 增加档位</b>——持有的3月策略普遍比按月策略的收益/回撤比高2-3倍，因theta衰减更充分、过滤月度噪音；②<b>实值深档配长周期</b>（实3/4档持3月）是收益与回撤的最佳组合；③<b>虚值档回撤极小但收益天花板低</b>，适合保守账户；④过度深实值（5档）在按月时因赔付概率高反而收益崩塌，但配长周期能改善。</div>
+<div class="hl2"><b>重要提醒：</b>长周期策略（持3月）在1年窗口只有4笔交易，统计意义弱——其"高收益/回撤比"部分是短样本偶然性。真正的信心来自3年11笔的稳健表现。且所有结论建立在过去3年指数上行背景下，遇趋势性大跌长周期单笔亏损更大。实盘的流动性、保证金占用、手续费未计入。</div>
+</div>
+
+<div class="card">
+<h2>数据说明</h2>
+<ul>
+<li>档位：实值d档=指数上方第d个行权价，虚值d档=指数下方第d个行权价；网格≤2500取25点、>2500取50点。</li>
+<li>移仓：单仓位滚动，持有到期后次日开新仓。按月=持1月(36期/3年)、隔月=持2月(18期)、隔两月=持3月(12期)。</li>
+<li>盈亏=权利金−max(K−到期指数,0)，×100元/点；到期结算价以指数收盘价近似；权利金取开仓日收盘价。</li>
+<li>年化收益=窗口累计收益/窗口年数；未计手续费、保证金成本与滑点，为毛收益。数据源：新浪财经，经 AkShare 获取。</li>
+</ul>
+</div>
+<div class="foot">回测生成于 2026-11-27 · 仅供研究参考，不构成投资建议</div>
+</div></body></html>

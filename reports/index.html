@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>BigAOption · 研究报告索引</title>
+<style>
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;max-width:960px;margin:0 auto;padding:32px;color:#2c3e50;line-height:1.6}
+h1{font-size:26px;border-bottom:3px solid #e74c3c;padding-bottom:12px}
+h2{font-size:18px;margin-top:30px;border-left:4px solid #3498db;padding-left:12px;color:#2c3e50}
+a{color:#2980b9;text-decoration:none}
+a:hover{text-decoration:underline;color:#c0392b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.item{background:#f8f9fa;border:1px solid #e8ecef;border-radius:8px;padding:14px 16px;transition:all .2s}
+.item:hover{background:#eef6ff;border-color:#3498db;transform:translateY(-2px)}
+.item .t{font-weight:600;font-size:14px;margin-bottom:4px}
+.item .d{font-size:12px;color:#7f8c8d}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;margin-left:8px}
+.badge.new{background:#fdecea;color:#c0392b}
+.badge.key{background:#eaf2f8;color:#2980b9}
+.note{background:#fff8e6;border-left:4px solid #f39c12;padding:12px 16px;font-size:13px;margin:18px 0}
+ul{font-size:13px;color:#555}
+</style></head><body>
+<h1>股指期权卖方策略研究 · 报告索引</h1>
+<p style="color:#7f8c8d">共18份回测报告，按研究主题分组。点击卡片打开完整报告（含图表与明细）。</p>
+
+<div class="note"><b>阅读顺序建议</b>：先看「方法论纠错」理解回撤口径问题（这是整个研究的转折点），再看「基础回测」和「档位与品种」，最后看「数据校验」和「Delta对比」。</div>
+
+<h2>一、基础回测 <span class="badge key">起点</span></h2>
+<div class="grid">
+<div class="item"><div class="t"><a href="上证50股指期权_卖实值Put策略回测.html">上证50 卖实值Put · 1年回测</a></div><div class="d">策略起点：实1档Put，持有到期，到期次日开下月</div></div>
+<div class="item"><div class="t"><a href="上证50股指期权_卖实值Put策略回测_3年.html">上证50 卖实值Put · 3年回测</a></div><div class="d">延长到3年：实1档 +67,209</div></div>
+<div class="item"><div class="t"><a href="上证50股指期权_12策略对比回测_3年.html">12策略矩阵对比 · 3年</a></div><div class="d">实值/虚值 × Put/Call × 1/2/3档，卖Put全盈利、卖Call多数亏损</div></div>
+<div class="item"><div class="t"><a href="裸卖上证50Put_最优机械策略筛选.html">30策略全网格筛选</a></div><div class="d">旧口径初筛"实3档持3月最优"（后被回撤修正推翻）</div></div>
+</div>
+
+<h2>二、档位与品种</h2>
+<div class="grid">
+<div class="item"><div class="t"><a href="上证50股指期权_实值Put五档对比_3年.html">上证50 实值Put五档 · 3年</a></div><div class="d">3档收益顶点+78,585，5档回落至+48,549</div></div>
+<div class="item"><div class="t"><a href="沪深300股指期权_实值Put五档对比_3年.html">沪深300 实值Put五档 · 3年</a></div><div class="d">实5档收益最高但深度合约数据不完整</div></div>
+<div class="item"><div class="t"><a href="三品种Put虚5实5档_三年对比.html">三品种 虚5实5档 · 3年</a> <span class="badge new">重点</span></div><div class="d">50/300/1000 全档位对比，各品种名义敞口收益率最优档</div></div>
+<div class="item"><div class="t"><a href="上证50三档P_移仓节奏对比_3年.html">三档Put 移仓节奏对比 · 3年</a></div><div class="d">按月/隔月/隔两月移仓（持仓1/2/3月）</div></div>
+</div>
+
+<h2>三、组合策略</h2>
+<div class="grid">
+<div class="item"><div class="t"><a href="垂直价差_卖3实值P买5虚值P_3年.html">垂直价差 · 卖3实P+买5虚P</a></div><div class="d">保护腿太远，效果有限</div></div>
+</div>
+
+<h2>四、方法论纠错 <span class="badge new">研究转折点</span></h2>
+<div class="grid">
+<div class="item"><div class="t"><a href="按日盯市回撤重算_实1档vs实3档.html">按日盯市回撤重算 · 实1档vs实3档</a> <span class="badge new">必读</span></div><div class="d">发现回撤被低估3.15倍，结论反转：实1档持1月更优</div></div>
+<div class="item"><div class="t"><a href="全策略按日盯市回撤重算.html">全59策略按日盯市重算</a></div><div class="d">统一口径重算全部策略，含修正后最优排名</div></div>
+</div>
+
+<h2>五、Call策略</h2>
+<div class="grid">
+<div class="item"><div class="t"><a href="上证50虚3档Call_按月滚动_3年回测.html">上证50 卖虚3档Call · 3年</a></div><div class="d">仅+6,990，卖Call是弱策略</div></div>
+<div class="item"><div class="t"><a href="上证50买入Call_全档位按月滚动_3年回测.html">上证50 买入Call全档位 · 3年</a></div><div class="d">买卖严格镜像，实5档买入+39,364最高</div></div>
+</div>
+
+<h2>六、期货与贴水</h2>
+<div class="grid">
+<div class="item"><div class="t"><a href="上证50期货IH_月度滚动回测_3年.html">IH期货月度滚动 · 3年</a></div><div class="d">做多+163,860，收益/回撤仅1.25，不如卖Put</div></div>
+<div class="item"><div class="t"><a href="IH期货_贴水与镜像分析.html">IH期货 贴水与镜像分析</a></div><div class="d">收益严格镜像、回撤不镜像；贴水收敛贡献35%收益</div></div>
+</div>
+
+<h2>七、数据校验与成本核查</h2>
+<div class="grid">
+<div class="item"><div class="t"><a href="同花顺核对上证50基准_卖实3档P重算.html">同花顺核对基准 · 卖实3档P重算</a></div><div class="d">602交易日100%一致，两源收益均+78,584</div></div>
+<div class="item"><div class="t"><a href="指数点位算成本_准确性核查.html">指数点位算成本 · 准确性核查</a></div><div class="d">权利金取真实合约价准确；到期结算价有2.5%偏差</div></div>
+</div>
+
+<h2>八、Delta对比 <span class="badge new">最新</span></h2>
+<div class="grid">
+<div class="item"><div class="t"><a href="0.20delta对比三档实值Put_三年.html">0.20 delta vs 三档实值Put · 3年</a></div><div class="d">同月度口径实3档收益是0.20delta的3.8倍，拆解雪球"甜点档"说法</div></div>
+</div>
+
+<hr style="margin-top:36px;border:none;border-top:1px solid #eee">
+<p class="small" style="color:#95a5a6;font-size:12px">所有报告未计手续费、滑点、保证金资金成本。历史表现不代表未来收益，不构成投资建议。</p>
+</body></html>

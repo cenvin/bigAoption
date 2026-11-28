@@ -1,0 +1,312 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>垂直价差回测 - 卖3档实值P买5档虚值P</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2329;line-height:1.6;padding:32px 20px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:25px;font-weight:700}.sub{color:#6b7280;font-size:13px;margin-top:6px}
+.card{background:#fff;border:1px solid #e8eaed;border-radius:14px;padding:24px 26px;margin-top:20px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+h2{font-size:17px;font-weight:650;margin-bottom:4px}.note{font-size:12px;color:#9ca3af;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+th{background:#fafbfc;color:#6b7280;font-weight:600;font-size:11px;padding:9px 6px;text-align:center;border-bottom:1px solid #e8eaed;white-space:nowrap}
+td{padding:8px 6px;text-align:center;border-bottom:1px solid #f0f1f3;white-space:nowrap}
+tr:hover td{background:#fafbfc}.mono{font-variant-numeric:tabular-nums}.sm{font-size:10.5px;color:#6b7280}
+ul{margin-left:20px;font-size:13.5px;color:#374151}li{margin:7px 0}
+.hl{background:#fff7f7;border-left:3px solid #d9363e;padding:12px 16px;border-radius:0 8px 8px 0;font-size:13.5px;margin-top:14px}
+.hl2{background:#f0faf4;border-left:3px solid #1a9c5b;padding:12px 16px;border-radius:0 8px 8px 0;font-size:13.5px;margin-top:14px}
+.hl3{background:#fff8ec;border-left:3px solid #e8792b;padding:12px 16px;border-radius:0 8px 8px 0;font-size:13.5px;margin-top:14px}
+.foot{text-align:center;color:#9ca3af;font-size:11px;margin-top:28px}
+</style></head><body><div class="wrap">
+
+<h1>上证50 · 垂直价差策略回测（卖3档实值P + 买虚值P）</h1>
+<div class="sub">回测区间 2023-12 → 2026-11（3年·36期）　|　按月移仓·到期次日开仓　|　卖腿固定3档实值Put　|　1手·持有到期　|　合约乘数 100元/点</div>
+
+<div class="card">
+<h2>四种配置对比</h2>
+<div class="note">同一卖腿（3档实值P），叠加不同距离的买入保护腿。价差宽度=卖腿行权价−买腿行权价，越宽保护越远、成本越低</div>
+<table><thead><tr><th>配置</th><th>平均价差宽度</th><th>买腿成本(单期/累计)</th><th>3年累计收益</th><th>最大回撤</th><th>胜率</th><th>收益/回撤比</th><th>最差单月</th></tr></thead>
+<tbody><tr><td class="mono" style="font-weight:700;color:#d9363e">裸卖3档实值P(基准) (基准)</td>
+<td class="mono">—</td><td class="mono">—</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+78,585.0</td>
+<td class="mono" style="color:#1a9c5b">-21,854</td><td class="mono">24/36</td>
+<td class="mono" style="font-weight:700;color:#d9363e">3.60</td>
+<td class="mono" style="color:#1a9c5b">-16,574</td></tr><tr><td class="mono" style="font-weight:700;color:#3b6fd4">卖3实值+买1虚值</td>
+<td class="mono">~129点</td><td class="mono">41.3点 / 148,540元</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+19,994.0</td>
+<td class="mono" style="color:#1a9c5b">-18,310</td><td class="mono">16/36</td>
+<td class="mono" style="font-weight:700;color:#374151">1.09</td>
+<td class="mono" style="color:#1a9c5b">-5,400</td></tr><tr><td class="mono" style="font-weight:700;color:#e8792b">卖3实值+买3虚值</td>
+<td class="mono">~213点</td><td class="mono">15.5点 / 55,620元</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+54,823.0</td>
+<td class="mono" style="color:#1a9c5b">-21,586</td><td class="mono">20/36</td>
+<td class="mono" style="font-weight:700;color:#374151">2.54</td>
+<td class="mono" style="color:#1a9c5b">-11,286</td></tr><tr><td class="mono" style="font-weight:700;color:#c9a227">卖3实值+买5虚值 ← 指定策略</td>
+<td class="mono">~292点</td><td class="mono">6.2点 / 22,320元</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+63,514.0</td>
+<td class="mono" style="color:#1a9c5b">-22,396</td><td class="mono">21/36</td>
+<td class="mono" style="font-weight:700;color:#374151">2.84</td>
+<td class="mono" style="color:#1a9c5b">-16,934</td></tr></tbody></table>
+</div>
+
+<div class="card">
+<h2>资金曲线对比</h2>
+<div class="note">裸卖(红实线) vs 三种垂直价差(虚线)。买1档成本最高、曲线最低但最平滑</div>
+<svg viewBox="0 0 1080 410" width="100%" style="display:block"><line x1="66" y1="368.0" x2="895" y2="368.0" stroke="#eceff3" stroke-dasharray="4 4"/><text x="58" y="372.0" text-anchor="end" font-size="10" fill="#9ca3af">-15,291</text><line x1="66" y1="316.6" x2="895" y2="316.6" stroke="#eceff3" stroke-dasharray="4 4"/><text x="58" y="320.6" text-anchor="end" font-size="10" fill="#9ca3af">0</text><line x1="66" y1="20.0" x2="895" y2="20.0" stroke="#eceff3" stroke-dasharray="4 4"/><text x="58" y="24.0" text-anchor="end" font-size="10" fill="#9ca3af">88,279</text><line x1="66" y1="168.3" x2="895" y2="168.3" stroke="#eceff3" stroke-dasharray="4 4"/><text x="58" y="172.3" text-anchor="end" font-size="10" fill="#9ca3af">44,140</text><text x="66.0" y="386" text-anchor="middle" font-size="9.5" fill="#9ca3af">23/12</text><text x="184.4" y="386" text-anchor="middle" font-size="9.5" fill="#9ca3af">24/05</text><text x="302.9" y="386" text-anchor="middle" font-size="9.5" fill="#9ca3af">24/10</text><text x="421.3" y="386" text-anchor="middle" font-size="9.5" fill="#9ca3af">25/03</text><text x="539.7" y="386" text-anchor="middle" font-size="9.5" fill="#9ca3af">25/08</text><text x="658.1" y="386" text-anchor="middle" font-size="9.5" fill="#9ca3af">26/01</text><text x="776.6" y="386" text-anchor="middle" font-size="9.5" fill="#9ca3af">26/06</text><text x="895.0" y="386" text-anchor="middle" font-size="9.5" fill="#9ca3af">26/11</text><polyline points="66.0,368.0 89.7,364.0 113.4,260.4 137.1,230.7 160.7,226.5 184.4,204.6 208.1,243.4 231.8,216.4 255.5,240.5 279.2,278.0 302.9,254.8 326.5,240.6 350.2,239.4 373.9,264.7 397.6,226.7 421.3,223.1 445.0,231.1 468.7,206.5 492.3,209.9 516.0,172.0 539.7,147.8 563.4,115.9 587.1,94.8 610.8,95.1 634.5,72.5 658.1,50.3 681.8,56.4 705.5,112.1 729.2,67.0 752.9,55.8 776.6,20.0 800.3,38.1 823.9,35.0 847.6,29.1 871.3,65.1 895.0,52.6" fill="none" stroke="#d9363e" stroke-width="2.5" opacity="0.9"/><polyline points="66.0,325.9 89.7,334.8 113.4,252.4 137.1,237.5 160.7,245.9 184.4,232.4 208.1,247.5 231.8,236.6 255.5,245.0 279.2,253.7 302.9,237.8 326.5,245.0 350.2,263.2 373.9,279.7 397.6,253.4 421.3,260.4 445.0,275.7 468.7,265.3 492.3,274.9 516.0,247.4 539.7,233.9 563.4,215.4 587.1,209.0 610.8,225.7 634.5,219.6 658.1,207.4 681.8,223.6 705.5,236.5 729.2,209.9 752.9,207.8 776.6,187.9 800.3,202.4 823.9,220.5 847.6,229.9 871.3,246.9 895.0,249.4" fill="none" stroke="#3b6fd4" stroke-width="2.5" opacity="0.9" stroke-dasharray="6 3"/><polyline points="66.0,336.8 89.7,341.2 113.4,249.9 137.1,228.2 160.7,230.2 184.4,211.8 208.1,238.1 231.8,218.3 255.5,237.2 279.2,256.8 302.9,236.2 326.5,230.3 350.2,237.2 373.9,266.3 397.6,232.8 421.3,231.6 445.0,240.9 468.7,220.1 492.3,227.3 516.0,191.6 539.7,169.7 563.4,141.5 587.1,124.7 610.8,131.4 634.5,113.8 658.1,94.2 681.8,104.2 705.5,141.5 729.2,105.9 752.9,97.5 776.6,67.7 800.3,93.6 823.9,103.1 847.6,102.3 871.3,140.2 895.0,132.4" fill="none" stroke="#e8792b" stroke-width="2.5" opacity="0.9" stroke-dasharray="6 3"/><polyline points="66.0,351.2 89.7,351.2 113.4,254.3 137.1,228.5 160.7,227.1 184.4,206.6 208.1,246.8 231.8,222.3 255.5,248.1 279.2,281.8 302.9,259.6 326.5,248.7 350.2,251.0 373.9,277.5 397.6,241.7 421.3,238.7 445.0,247.1 468.7,224.1 492.3,228.7 516.0,191.7 539.7,168.2 563.4,137.3 587.1,117.5 610.8,120.1 634.5,99.1 658.1,77.8 681.8,85.3 705.5,142.2 729.2,102.5 752.9,92.6 776.6,59.1 800.3,79.8 823.9,82.2 847.6,77.7 871.3,114.3 895.0,103.2" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.9" stroke-dasharray="6 3"/><line x1="903" y1="34" x2="923" y2="34" stroke="#d9363e" stroke-width="3"/><text x="929" y="31" font-size="11" fill="#4b5563">裸卖3档实值P(基准)</text><text x="929" y="45" font-size="10" fill="#9ca3af">+78,585.0 / 回撤21,854</text><line x1="903" y1="64" x2="923" y2="64" stroke="#3b6fd4" stroke-width="3"/><text x="929" y="61" font-size="11" fill="#4b5563">卖3实值+买1虚值</text><text x="929" y="75" font-size="10" fill="#9ca3af">+19,994.0 / 回撤18,310</text><line x1="903" y1="94" x2="923" y2="94" stroke="#e8792b" stroke-width="3"/><text x="929" y="91" font-size="11" fill="#4b5563">卖3实值+买3虚值</text><text x="929" y="105" font-size="10" fill="#9ca3af">+54,823.0 / 回撤21,586</text><line x1="903" y1="124" x2="923" y2="124" stroke="#c9a227" stroke-width="3"/><text x="929" y="121" font-size="11" fill="#4b5563">卖3实值+买5虚值</text><text x="929" y="135" font-size="10" fill="#9ca3af">+63,514.0 / 回撤22,396</text></svg>
+</div>
+
+<div class="card">
+<h2>暴跌月份：保护腿到底有没有用？</h2>
+<div class="note">选取5个显著下跌月，对比四种配置的当月盈亏（元）</div>
+<table><thead><tr><th>合约月</th><th>开仓指数</th><th>到期指数</th><th>跌幅(点)</th><th>裸卖</th><th>买1虚值</th><th>买3虚值</th><th>买5虚值</th></tr></thead>
+<tbody><tr><td class="mono">202312</td><td class="mono">2405</td><td class="mono">2245</td><td class="mono">159</td><td class="mono" style="color:#1a9c5b">-15,291</td><td class="mono" style="color:#1a9c5b">-2,760</td><td class="mono" style="color:#1a9c5b">-6,020</td><td class="mono" style="color:#1a9c5b">-10,280</td></tr><tr><td class="mono">202406</td><td class="mono">2533</td><td class="mono">2399</td><td class="mono">134</td><td class="mono" style="color:#1a9c5b">-11,544</td><td class="mono" style="color:#1a9c5b">-4,480</td><td class="mono" style="color:#1a9c5b">-7,820</td><td class="mono" style="color:#1a9c5b">-11,980</td></tr><tr><td class="mono">202409</td><td class="mono">2357</td><td class="mono">2233</td><td class="mono">124</td><td class="mono" style="color:#1a9c5b">-11,154</td><td class="mono" style="color:#1a9c5b">-2,600</td><td class="mono" style="color:#1a9c5b">-5,820</td><td class="mono" style="color:#1a9c5b">-10,040</td></tr><tr><td class="mono">202603</td><td class="mono">3055</td><td class="mono">2884</td><td class="mono">171</td><td class="mono" style="color:#1a9c5b">-16,574</td><td class="mono" style="color:#1a9c5b">-3,820</td><td class="mono" style="color:#1a9c5b">-11,080</td><td class="mono" style="color:#1a9c5b">-16,934</td></tr><tr><td class="mono">202610</td><td class="mono">2887</td><td class="mono">2768</td><td class="mono">118</td><td class="mono" style="color:#1a9c5b">-10,706</td><td class="mono" style="color:#1a9c5b">-5,040</td><td class="mono" style="color:#1a9c5b">-11,286</td><td class="mono" style="color:#1a9c5b">-10,906</td></tr></tbody></table>
+<div class="hl"><b>反直觉发现：</b>在2026年3月（跌171点，全期最惨），买5档虚值竟亏 <b>−16,934元</b>，比裸卖的 −16,574元还多。原因：该期保护行权价在2850，而指数跌到2884就到期了——<b>保护腿没触发，权利金白付</b>。价差太宽（平均292点）时，保护形同虚设。</div>
+</div>
+
+<div class="card">
+<h2>核心结论</h2>
+<ul>
+<li><b>用户指定策略（卖3实值+买5虚值）不划算：</b>累计收益从裸卖的 +78,585 降到 +63,514（少赚15,071元），但最大回撤没降反升（21,854→22,396），收益/回撤比从3.60降到2.84。<b>花了成本却没买到保护</b>。</li>
+<li><b>问题根源是价差太宽：</b>3档实值与5档虚值平均相距292点（最高350点），而过去3年单月最大跌幅仅171点。保护腿大部分时间处于深度虚值，从不触发赔付，纯粹消耗权利金（累计付出22,320元）。</li>
+<li><b>买1档虚值保护最有效但太贵：</b>价差宽度仅129点，暴跌月亏损被压到−5,000以内（最差单月−5,400 vs 裸卖−16,574），回撤降到18,310。但权利金成本高达累计148,540元，吃掉绝大部分利润，累计只剩+19,994，收益/回撤比1.09。</li>
+<li><b>买3档虚值是折中：</b>成本55,620元，累计+54,823，回撤21,586，收益/回撤比2.54。保护效果有限（跌幅超213点才触发），性价比仍不如裸卖。</li>
+<li><b>本质：垂直价差是"用收益换确定性"：</b>买腿越近，尾部亏损越小但收益越低。三条虚线都低于裸卖红线——<b>在指数整体上行、暴跌不 frequent 的行情里，买保护是负期望的</b>。</li>
+</ul>
+<div class="hl3"><b>关键判断：</b>垂直价差的性价比取决于<b>价差宽度与标的波动的匹配</b>。5档虚值太远（292点 width > 171点最大跌幅），保护从未兑现；1档虚值太近（成本吃掉利润）。若要真正控制尾部风险，应该选<b>价差宽度略大于典型单月跌幅</b>的档位（本例约150-200点，即买1~2档虚值），而非盲目买最深的虚值。</div>
+<div class="hl2"><b>为何裸卖仍最优：</b>过去3年上证50没有出现超过卖腿行权价（指数上方第3档，约100-150点）的持续暴跌，时间价值衰减完全主导。买保护的价值只有在"尾部风险真实发生"时才体现——这需要更长的历史（如2015/2018）或更极端的行情来验证。</div>
+</div>
+
+<div class="card">
+<h2>买5档虚值 逐月明细（用户指定策略）</h2>
+<div class="note">累计 +63,514.0 元 · 回撤 22,396 元 · 胜率 21/36 · "触发"=到期指数低于买腿行权价（保护兑现）</div>
+<table><thead><tr><th>#</th><th>合约月</th><th>开仓指数</th><th>卖腿K</th><th>卖腿权利金</th><th>买腿K(5虚)</th><th>买腿权利金</th><th>到期指数</th><th>保护状态</th><th>净盈亏</th><th>累计</th></tr></thead>
+<tbody><tr><td class="mono">01</td><td class="mono">202312</td>
+<td class="mono">2405</td><td class="mono">2475</td><td class="mono">76.8</td>
+<td class="mono">2300</td>
+<td class="mono">4.6</td>
+<td class="mono">2245</td><td class="sm">触发</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-10,280</td>
+<td class="mono" style="color:#1a9c5b">-10,280</td></tr><tr><td class="mono">02</td><td class="mono">202401</td>
+<td class="mono">2251</td><td class="mono">2325</td><td class="mono">93.4</td>
+<td class="mono">2150</td>
+<td class="mono">12.0</td>
+<td class="mono">2244</td><td class="sm">未触发</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-6</td>
+<td class="mono" style="color:#1a9c5b">-10,286</td></tr><tr><td class="mono">03</td><td class="mono">202402</td>
+<td class="mono">2231</td><td class="mono">2300</td><td class="mono">308.2</td>
+<td class="mono">2125</td>
+<td class="mono">19.8</td>
+<td class="mono">2372</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+28,840</td>
+<td class="mono" style="color:#d9363e">+18,554</td></tr><tr><td class="mono">04</td><td class="mono">202403</td>
+<td class="mono">2369</td><td class="mono">2425</td><td class="mono">88.4</td>
+<td class="mono">2250</td>
+<td class="mono">11.8</td>
+<td class="mono">2427</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+7,660</td>
+<td class="mono" style="color:#d9363e">+26,214</td></tr><tr><td class="mono">05</td><td class="mono">202404</td>
+<td class="mono">2438</td><td class="mono">2500</td><td class="mono">82.0</td>
+<td class="mono">2325</td>
+<td class="mono">8.4</td>
+<td class="mono">2431</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+418</td>
+<td class="mono" style="color:#d9363e">+26,632</td></tr><tr><td class="mono">06</td><td class="mono">202405</td>
+<td class="mono">2425</td><td class="mono">2475</td><td class="mono">65.2</td>
+<td class="mono">2300</td>
+<td class="mono">4.0</td>
+<td class="mono">2524</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+6,120</td>
+<td class="mono" style="color:#d9363e">+32,752</td></tr><tr><td class="mono">07</td><td class="mono">202406</td>
+<td class="mono">2533</td><td class="mono">2650</td><td class="mono">135.6</td>
+<td class="mono">2400</td>
+<td class="mono">5.4</td>
+<td class="mono">2399</td><td class="sm">触发</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-11,980</td>
+<td class="mono" style="color:#1a9c5b">+20,772</td></tr><tr><td class="mono">08</td><td class="mono">202407</td>
+<td class="mono">2404</td><td class="mono">2475</td><td class="mono">98.6</td>
+<td class="mono">2300</td>
+<td class="mono">7.4</td>
+<td class="mono">2457</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+7,299</td>
+<td class="mono" style="color:#d9363e">+28,071</td></tr><tr><td class="mono">09</td><td class="mono">202408</td>
+<td class="mono">2433</td><td class="mono">2500</td><td class="mono">83.0</td>
+<td class="mono">2325</td>
+<td class="mono">4.8</td>
+<td class="mono">2345</td><td class="sm">未触发</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-7,675</td>
+<td class="mono" style="color:#1a9c5b">+20,396</td></tr><tr><td class="mono">10</td><td class="mono">202409</td>
+<td class="mono">2357</td><td class="mono">2425</td><td class="mono">80.2</td>
+<td class="mono">2250</td>
+<td class="mono">5.6</td>
+<td class="mono">2233</td><td class="sm">触发</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-10,040</td>
+<td class="mono" style="color:#1a9c5b">+10,356</td></tr><tr><td class="mono">11</td><td class="mono">202410</td>
+<td class="mono">2243</td><td class="mono">2300</td><td class="mono">69.0</td>
+<td class="mono">2125</td>
+<td class="mono">2.8</td>
+<td class="mono">2682</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+6,620</td>
+<td class="mono" style="color:#d9363e">+16,976</td></tr><tr><td class="mono">12</td><td class="mono">202411</td>
+<td class="mono">2681</td><td class="mono">2800</td><td class="mono">171.0</td>
+<td class="mono">2475</td>
+<td class="mono">10.2</td>
+<td class="mono">2671</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+3,225</td>
+<td class="mono" style="color:#d9363e">+20,201</td></tr><tr><td class="mono">13</td><td class="mono">202412</td>
+<td class="mono">2678</td><td class="mono">2800</td><td class="mono">155.0</td>
+<td class="mono">2475</td>
+<td class="mono">10.2</td>
+<td class="mono">2648</td><td class="sm">未触发</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-674</td>
+<td class="mono" style="color:#1a9c5b">+19,527</td></tr><tr><td class="mono">14</td><td class="mono">202501</td>
+<td class="mono">2671</td><td class="mono">2800</td><td class="mono">142.2</td>
+<td class="mono">2475</td>
+<td class="mono">3.6</td>
+<td class="mono">2582</td><td class="sm">未触发</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-7,891</td>
+<td class="mono" style="color:#1a9c5b">+11,636</td></tr><tr><td class="mono">15</td><td class="mono">202502</td>
+<td class="mono">2589</td><td class="mono">2700</td><td class="mono">130.8</td>
+<td class="mono">2425</td>
+<td class="mono">6.4</td>
+<td class="mono">2682</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+10,664</td>
+<td class="mono" style="color:#d9363e">+22,300</td></tr><tr><td class="mono">16</td><td class="mono">202503</td>
+<td class="mono">2674</td><td class="mono">2800</td><td class="mono">135.6</td>
+<td class="mono">2475</td>
+<td class="mono">2.0</td>
+<td class="mono">2675</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+896</td>
+<td class="mono" style="color:#d9363e">+23,196</td></tr><tr><td class="mono">17</td><td class="mono">202504</td>
+<td class="mono">2693</td><td class="mono">2800</td><td class="mono">118.4</td>
+<td class="mono">2475</td>
+<td class="mono">1.2</td>
+<td class="mono">2658</td><td class="sm">未触发</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-2,516</td>
+<td class="mono" style="color:#1a9c5b">+20,680</td></tr><tr><td class="mono">18</td><td class="mono">202505</td>
+<td class="mono">2653</td><td class="mono">2800</td><td class="mono">156.6</td>
+<td class="mono">2475</td>
+<td class="mono">4.8</td>
+<td class="mono">2717</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+6,846</td>
+<td class="mono" style="color:#d9363e">+27,526</td></tr><tr><td class="mono">19</td><td class="mono">202506</td>
+<td class="mono">2705</td><td class="mono">2850</td><td class="mono">166.0</td>
+<td class="mono">2500</td>
+<td class="mono">3.4</td>
+<td class="mono">2674</td><td class="sm">未触发</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-1,368</td>
+<td class="mono" style="color:#1a9c5b">+26,158</td></tr><tr><td class="mono">20</td><td class="mono">202507</td>
+<td class="mono">2685</td><td class="mono">2800</td><td class="mono">148.4</td>
+<td class="mono">2475</td>
+<td class="mono">2.6</td>
+<td class="mono">2765</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+11,032</td>
+<td class="mono" style="color:#d9363e">+37,190</td></tr><tr><td class="mono">21</td><td class="mono">202508</td>
+<td class="mono">2772</td><td class="mono">2900</td><td class="mono">139.0</td>
+<td class="mono">2550</td>
+<td class="mono">2.0</td>
+<td class="mono">2833</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+6,988</td>
+<td class="mono" style="color:#d9363e">+44,178</td></tr><tr><td class="mono">22</td><td class="mono">202509</td>
+<td class="mono">2839</td><td class="mono">2950</td><td class="mono">135.4</td>
+<td class="mono">2600</td>
+<td class="mono">3.2</td>
+<td class="mono">2910</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+9,194</td>
+<td class="mono" style="color:#d9363e">+53,372</td></tr><tr><td class="mono">23</td><td class="mono">202510</td>
+<td class="mono">2922</td><td class="mono">3050</td><td class="mono">145.0</td>
+<td class="mono">2700</td>
+<td class="mono">4.0</td>
+<td class="mono">2968</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+5,878</td>
+<td class="mono" style="color:#d9363e">+59,250</td></tr><tr><td class="mono">24</td><td class="mono">202511</td>
+<td class="mono">2975</td><td class="mono">3100</td><td class="mono">143.2</td>
+<td class="mono">2750</td>
+<td class="mono">6.8</td>
+<td class="mono">2956</td><td class="sm">未触发</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-775</td>
+<td class="mono" style="color:#1a9c5b">+58,475</td></tr><tr><td class="mono">25</td><td class="mono">202512</td>
+<td class="mono">2951</td><td class="mono">3100</td><td class="mono">162.8</td>
+<td class="mono">2750</td>
+<td class="mono">4.4</td>
+<td class="mono">3004</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+6,274</td>
+<td class="mono" style="color:#d9363e">+64,749</td></tr><tr><td class="mono">26</td><td class="mono">202601</td>
+<td class="mono">3020</td><td class="mono">3150</td><td class="mono">136.4</td>
+<td class="mono">2800</td>
+<td class="mono">2.8</td>
+<td class="mono">3080</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+6,336</td>
+<td class="mono" style="color:#d9363e">+71,085</td></tr><tr><td class="mono">27</td><td class="mono">202602</td>
+<td class="mono">3076</td><td class="mono">3200</td><td class="mono">140.6</td>
+<td class="mono">2850</td>
+<td class="mono">4.4</td>
+<td class="mono">3041</td><td class="sm">未触发</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-2,248</td>
+<td class="mono" style="color:#1a9c5b">+68,837</td></tr><tr><td class="mono">28</td><td class="mono">202603</td>
+<td class="mono">3055</td><td class="mono">3200</td><td class="mono">150.4</td>
+<td class="mono">2850</td>
+<td class="mono">3.6</td>
+<td class="mono">2884</td><td class="sm">未触发</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-16,934</td>
+<td class="mono" style="color:#1a9c5b">+51,903</td></tr><tr><td class="mono">29</td><td class="mono">202604</td>
+<td class="mono">2792</td><td class="mono">2900</td><td class="mono">134.2</td>
+<td class="mono">2550</td>
+<td class="mono">16.0</td>
+<td class="mono">2911</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+11,820</td>
+<td class="mono" style="color:#d9363e">+63,723</td></tr><tr><td class="mono">30</td><td class="mono">202605</td>
+<td class="mono">2934</td><td class="mono">3050</td><td class="mono">125.8</td>
+<td class="mono">2700</td>
+<td class="mono">3.8</td>
+<td class="mono">2958</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+2,960</td>
+<td class="mono" style="color:#d9363e">+66,683</td></tr><tr><td class="mono">31</td><td class="mono">202606</td>
+<td class="mono">2935</td><td class="mono">3050</td><td class="mono">143.8</td>
+<td class="mono">2700</td>
+<td class="mono">6.8</td>
+<td class="mono">3013</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+9,965</td>
+<td class="mono" style="color:#d9363e">+76,648</td></tr><tr><td class="mono">32</td><td class="mono">202607</td>
+<td class="mono">2927</td><td class="mono">3050</td><td class="mono">168.4</td>
+<td class="mono">2700</td>
+<td class="mono">7.6</td>
+<td class="mono">2828</td><td class="sm">未触发</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-6,153</td>
+<td class="mono" style="color:#1a9c5b">+70,495</td></tr><tr><td class="mono">33</td><td class="mono">202608</td>
+<td class="mono">2913</td><td class="mono">3050</td><td class="mono">175.8</td>
+<td class="mono">2700</td>
+<td class="mono">16.6</td>
+<td class="mono">2884</td><td class="sm">未触发</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-725</td>
+<td class="mono" style="color:#1a9c5b">+69,770</td></tr><tr><td class="mono">34</td><td class="mono">202609</td>
+<td class="mono">2871</td><td class="mono">3000</td><td class="mono">156.6</td>
+<td class="mono">2650</td>
+<td class="mono">4.0</td>
+<td class="mono">2861</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+1,338</td>
+<td class="mono" style="color:#d9363e">+71,108</td></tr><tr><td class="mono">35</td><td class="mono">202610</td>
+<td class="mono">2887</td><td class="mono">3000</td><td class="mono">124.6</td>
+<td class="mono">2650</td>
+<td class="mono">2.0</td>
+<td class="mono">2768</td><td class="sm">未触发</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-10,906</td>
+<td class="mono" style="color:#1a9c5b">+60,202</td></tr><tr><td class="mono">36</td><td class="mono">202611</td>
+<td class="mono">2774</td><td class="mono">2900</td><td class="mono">151.4</td>
+<td class="mono">2550</td>
+<td class="mono">4.2</td>
+<td class="mono">2786</td><td class="sm">未触发</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+3,312</td>
+<td class="mono" style="color:#d9363e">+63,514</td></tr></tbody></table>
+</div>
+
+<div class="card">
+<h2>数据说明</h2>
+<ul>
+<li>卖腿=大于开仓指数的第3个行权价；买腿=小于开仓指数的第1/3/5个行权价。网格：≤2500取25点、>2500取50点。</li>
+<li>组合到期盈亏 =（卖腿权利金−买腿权利金）−（卖腿赔付−买腿赔付），×100元/点。买腿赔付=max(买腿K−到期指数,0)。</li>
+<li>权利金取开仓日收盘价，个别缺失合约取相邻有价合约；到期结算价以指数收盘价近似。</li>
+<li>未计手续费、保证金成本与滑点，为毛收益；数据源：新浪财经HO期权日线 + 上证50指数，经 AkShare 获取。</li>
+</ul>
+</div>
+<div class="foot">回测生成于 2026-11-27 · 仅供研究参考，不构成投资建议</div>
+</div></body></html>

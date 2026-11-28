@@ -1,0 +1,225 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上证50股指期权 12策略对比回测（3年）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2329;line-height:1.6;padding:32px 20px}
+.wrap{max-width:1160px;margin:0 auto}
+h1{font-size:25px;font-weight:700}
+.sub{color:#6b7280;font-size:13px;margin-top:6px}
+.card{background:#fff;border:1px solid #e8eaed;border-radius:14px;padding:24px 26px;margin-top:20px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+h2{font-size:17px;font-weight:650;margin-bottom:4px}
+.note{font-size:12px;color:#9ca3af;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+th{background:#fafbfc;color:#6b7280;font-weight:600;font-size:11.5px;padding:9px 8px;text-align:center;border-bottom:1px solid #e8eaed;white-space:nowrap}
+td{padding:8px;text-align:center;border-bottom:1px solid #f0f1f3;white-space:nowrap}
+tr:hover td{background:#fafbfc}
+tr.group td{background:#f3f5f8;color:#374151;font-weight:600;text-align:left;font-size:12.5px}
+.mono{font-variant-numeric:tabular-nums}
+ul{margin-left:20px;font-size:13.5px;color:#374151}li{margin:7px 0}
+.hl{background:#fff7f7;border-left:3px solid #d9363e;padding:12px 16px;border-radius:0 8px 8px 0;font-size:13.5px;margin-top:14px}
+.hl2{background:#f0faf4;border-left:3px solid #1a9c5b;padding:12px 16px;border-radius:0 8px 8px 0;font-size:13.5px;margin-top:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.foot{text-align:center;color:#9ca3af;font-size:11px;margin-top:28px}
+.badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600;margin-right:6px}
+.b-red{background:#fdecec;color:#d9363e}.b-green{background:#eaf7f0;color:#1a9c5b}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+
+<h1>上证50股指期权 · 12策略对比回测</h1>
+<div class="sub">回测区间 2023-12 → 2026-11（3年·36期）　|　到期次日开仓　|　1手/月·持有到期　|　卖方面　|　合约乘数 100 元/点</div>
+
+<div class="card">
+<h2>策略总览（按收益/回撤比排序）</h2>
+<div class="note">实值/虚值 × Put/Call × 1/2/3档　·　"净盈亏"为3年累计，"最大回撤"为资金曲线峰值回落，"收益/回撤比"越高越优</div>
+<table><thead><tr><th>策略</th><th>3年净盈亏</th><th>最大回撤</th><th>胜率</th><th>月均</th><th>收益/回撤比</th><th>2026年3月</th></tr></thead>
+<tbody><tr class="group"><td colspan="7">Put (认沽) · 实值</td></tr><tr><td class="mono">实值P1档</td><td class="mono" style="color:#d9363e;font-weight:600">+67,209</td><td class="mono" style="color:#1a9c5b">-18,193</td>
+<td class="mono">28/36</td><td class="mono">+1,867</td>
+<td class="mono" style="color:#d9363e;font-weight:600">3.69</td>
+<td class="mono">-14,894.0</td></tr><tr><td class="mono">实值P2档</td><td class="mono" style="color:#d9363e;font-weight:600">+67,411</td><td class="mono" style="color:#1a9c5b">-19,093</td>
+<td class="mono">25/36</td><td class="mono">+1,873</td>
+<td class="mono" style="color:#d9363e;font-weight:600">3.53</td>
+<td class="mono">-15,974.0</td></tr><tr><td class="mono">实值P3档</td><td class="mono" style="color:#d9363e;font-weight:600">+78,585</td><td class="mono" style="color:#1a9c5b">-21,854</td>
+<td class="mono">24/36</td><td class="mono">+2,183</td>
+<td class="mono" style="color:#d9363e;font-weight:600">3.60</td>
+<td class="mono">-16,574.0</td></tr><tr class="group"><td colspan="7">Put (认沽) · 虚值</td></tr><tr><td class="mono">虚值P1档</td><td class="mono" style="color:#d9363e;font-weight:600">+58,591</td><td class="mono" style="color:#1a9c5b">-15,513</td>
+<td class="mono">28/36</td><td class="mono">+1,628</td>
+<td class="mono" style="color:#d9363e;font-weight:600">3.78</td>
+<td class="mono">-12,754.0</td></tr><tr><td class="mono">虚值P2档</td><td class="mono" style="color:#d9363e;font-weight:600">+38,972</td><td class="mono" style="color:#1a9c5b">-10,713</td>
+<td class="mono">30/36</td><td class="mono">+1,083</td>
+<td class="mono" style="color:#d9363e;font-weight:600">3.64</td>
+<td class="mono">-9,554.0</td></tr><tr><td class="mono">虚值P3档</td><td class="mono" style="color:#d9363e;font-weight:600">+27,482</td><td class="mono" style="color:#1a9c5b">-6,889</td>
+<td class="mono">32/36</td><td class="mono">+763</td>
+<td class="mono" style="color:#d9363e;font-weight:600">3.99</td>
+<td class="mono">-5,494.0</td></tr><tr class="group"><td colspan="7">Call (认购) · 实值</td></tr><tr><td class="mono">实值C1档</td><td class="mono" style="color:#d9363e;font-weight:600">+3,576</td><td class="mono" style="color:#1a9c5b">-49,660</td>
+<td class="mono">21/36</td><td class="mono">+99</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">0.07</td>
+<td class="mono">+4,700.0</td></tr><tr><td class="mono">实值C2档</td><td class="mono" style="color:#1a9c5b;font-weight:600">-15,263</td><td class="mono" style="color:#1a9c5b">-50,924</td>
+<td class="mono">19/36</td><td class="mono">-424</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-0.30</td>
+<td class="mono">+7,800.0</td></tr><tr><td class="mono">实值C3档</td><td class="mono" style="color:#1a9c5b;font-weight:600">-28,193</td><td class="mono" style="color:#1a9c5b">-64,673</td>
+<td class="mono">19/36</td><td class="mono">-783</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-0.44</td>
+<td class="mono">+11,900.0</td></tr><tr class="group"><td colspan="7">Call (认购) · 虚值</td></tr><tr><td class="mono">虚值C1档</td><td class="mono" style="color:#d9363e;font-weight:600">+12,494</td><td class="mono" style="color:#1a9c5b">-47,602</td>
+<td class="mono">26/36</td><td class="mono">+347</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">0.26</td>
+<td class="mono">+2,560.0</td></tr><tr><td class="mono">虚值C2档</td><td class="mono" style="color:#d9363e;font-weight:600">+14,296</td><td class="mono" style="color:#1a9c5b">-43,202</td>
+<td class="mono">30/36</td><td class="mono">+397</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">0.33</td>
+<td class="mono">+1,360.0</td></tr><tr><td class="mono">虚值C3档</td><td class="mono" style="color:#d9363e;font-weight:600">+6,990</td><td class="mono" style="color:#1a9c5b">-38,263</td>
+<td class="mono">33/36</td><td class="mono">+194</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">0.18</td>
+<td class="mono">+800.0</td></tr></tbody></table>
+</div>
+
+<div class="card">
+<h2>12策略资金曲线叠加</h2>
+<div class="note">三条Put曲线全部稳步上行；Call曲线（尤其实值）深度下探</div>
+<svg viewBox="0 0 1080 380" width="100%" style="display:block"><line x1="66" y1="338.0" x2="930" y2="338.0" stroke="#eceff3" stroke-width="1" stroke-dasharray="4 4"/><text x="58" y="342.0" text-anchor="end" font-size="10" fill="#9ca3af">-53,507</text><line x1="66" y1="218.0" x2="930" y2="218.0" stroke="#eceff3" stroke-width="1" stroke-dasharray="4 4"/><text x="58" y="222.0" text-anchor="end" font-size="10" fill="#9ca3af">0</text><line x1="66" y1="20.0" x2="930" y2="20.0" stroke="#eceff3" stroke-width="1" stroke-dasharray="4 4"/><text x="58" y="24.0" text-anchor="end" font-size="10" fill="#9ca3af">88,279</text><line x1="66" y1="119.0" x2="930" y2="119.0" stroke="#eceff3" stroke-width="1" stroke-dasharray="4 4"/><text x="58" y="123.0" text-anchor="end" font-size="10" fill="#9ca3af">44,140</text><line x1="66" y1="278.0" x2="930" y2="278.0" stroke="#eceff3" stroke-width="1" stroke-dasharray="4 4"/><text x="58" y="282.0" text-anchor="end" font-size="10" fill="#9ca3af">-26,754</text><polyline points="66.0,248.8 90.7,242.9 115.4,225.4 140.1,212.1 164.7,205.2 189.4,197.3 214.1,218.1 238.8,203.3 263.5,216.2 288.2,238.1 312.9,230.6 337.5,215.7 362.2,208.2 386.9,219.1 411.6,205.5 436.3,197.6 461.0,197.1 485.7,180.4 510.3,179.4 535.0,165.6 559.7,152.1 584.4,137.1 609.1,121.2 633.8,114.6 658.5,96.6 683.1,84.2 707.8,82.8 732.5,116.2 757.2,99.3 781.9,88.1 806.6,72.0 831.3,78.8 855.9,69.2 880.6,61.6 905.3,80.5 930.0,67.3" fill="none" stroke="#d9363e" stroke-width="2" opacity="0.85"/><polyline points="66.0,250.9 90.7,246.5 115.4,225.1 140.1,209.4 164.7,204.8 189.4,193.8 214.1,218.0 238.8,198.6 263.5,212.9 288.2,236.6 312.9,225.6 337.5,214.3 362.2,210.9 386.9,225.2 411.6,204.5 436.3,200.1 461.0,203.8 485.7,186.7 510.3,187.4 535.0,164.2 559.7,146.1 584.4,124.1 609.1,107.5 633.8,105.0 658.5,88.6 683.1,72.3 707.8,74.2 732.5,110.1 757.2,87.0 781.9,77.6 806.6,54.0 831.3,64.5 855.9,58.7 880.6,53.6 905.3,75.9 930.0,66.8" fill="none" stroke="#e8792b" stroke-width="2" opacity="0.85"/><polyline points="66.0,252.3 90.7,249.6 115.4,180.5 140.1,160.7 164.7,157.8 189.4,143.2 214.1,169.1 238.8,151.1 263.5,167.2 288.2,192.2 312.9,176.8 337.5,167.2 362.2,166.5 386.9,183.3 411.6,158.0 436.3,155.5 461.0,160.9 485.7,144.5 510.3,146.8 535.0,121.5 559.7,105.3 584.4,84.0 609.1,69.9 633.8,70.1 658.5,55.1 683.1,40.2 707.8,44.3 732.5,81.5 757.2,51.4 781.9,43.9 806.6,20.0 831.3,32.1 855.9,30.0 880.6,26.1 905.3,50.1 930.0,41.7" fill="none" stroke="#c9a227" stroke-width="2" opacity="0.85"/><polyline points="66.0,246.1 90.7,237.5 115.4,223.3 140.1,213.5 164.7,205.0 189.4,199.4 214.1,215.3 238.8,204.5 263.5,215.0 288.2,234.2 312.9,229.4 337.5,215.0 362.2,202.1 386.9,208.0 411.6,200.2 436.3,193.0 461.0,188.2 485.7,178.7 510.3,174.6 535.0,167.7 559.7,160.5 584.4,151.6 609.1,141.7 633.8,130.8 658.5,119.9 683.1,113.1 707.8,106.4 732.5,135.0 757.2,122.6 781.9,116.5 806.6,105.9 831.3,108.3 855.9,94.2 880.6,84.0 905.3,96.7 930.0,86.6" fill="none" stroke="#1a9c5b" stroke-width="2" opacity="0.85"/><polyline points="66.0,243.3 90.7,235.8 115.4,224.8 140.1,217.5 164.7,211.4 189.4,207.7 214.1,216.1 238.8,208.7 263.5,215.9 288.2,231.8 312.9,228.9 337.5,219.6 362.2,210.9 386.9,209.7 411.6,205.5 436.3,201.9 461.0,199.9 485.7,195.0 510.3,189.9 535.0,186.8 559.7,183.4 584.4,178.5 609.1,173.1 633.8,166.3 658.5,159.9 683.1,156.6 707.8,151.7 732.5,173.1 757.2,164.2 781.9,160.8 806.6,154.4 831.3,150.7 855.9,138.2 880.6,132.1 905.3,136.5 930.0,130.6" fill="none" stroke="#2e8b9e" stroke-width="2" opacity="0.85"/><polyline points="66.0,238.8 90.7,233.2 115.4,225.0 140.1,219.7 164.7,215.5 189.4,213.2 214.1,212.2 238.8,207.4 263.5,210.9 288.2,222.8 312.9,221.1 337.5,215.5 362.2,210.2 386.9,207.6 411.6,205.6 436.3,203.9 461.0,203.1 485.7,200.6 510.3,198.1 535.0,196.6 559.7,195.1 584.4,192.6 609.1,189.7 633.8,185.4 658.5,182.1 683.1,180.4 707.8,177.7 732.5,190.0 757.2,183.7 781.9,181.8 806.6,177.8 831.3,172.6 855.9,164.2 880.6,160.8 905.3,159.5 930.0,156.4" fill="none" stroke="#3b6fd4" stroke-width="2" opacity="0.85"/><polyline points="66.0,208.8 90.7,197.4 115.4,221.4 140.1,228.8 164.7,218.2 189.4,233.9 214.1,221.7 238.8,229.5 263.5,222.6 288.2,214.6 312.9,308.7 337.5,291.1 362.2,269.7 386.9,255.0 411.6,267.4 436.3,259.7 461.0,246.7 485.7,253.1 510.3,245.0 535.0,262.7 559.7,268.8 584.4,272.6 609.1,272.9 633.8,257.6 658.5,259.6 683.1,266.6 707.8,250.8 732.5,240.3 757.2,253.6 781.9,253.3 806.6,263.0 831.3,249.1 855.9,234.2 880.6,226.0 905.3,213.5 930.0,210.0" fill="none" stroke="#7c5cbf" stroke-width="2" opacity="0.85"/><polyline points="66.0,205.3 90.7,195.4 115.4,221.7 140.1,231.5 164.7,223.2 189.4,240.8 214.1,221.3 238.8,232.6 263.5,222.4 288.2,210.9 312.9,307.3 337.5,294.9 362.2,277.7 386.9,256.0 411.6,271.9 436.3,267.8 461.0,257.4 485.7,268.0 510.3,259.2 535.0,280.5 559.7,290.4 584.4,298.0 609.1,302.5 633.8,291.4 658.5,298.1 683.1,308.2 707.8,294.9 732.5,277.4 757.2,293.9 781.9,296.1 806.6,309.6 831.3,289.4 855.9,276.2 880.6,272.4 905.3,251.5 930.0,252.2" fill="none" stroke="#b0568a" stroke-width="2" opacity="0.85"/><polyline points="66.0,201.4 90.7,193.0 115.4,222.6 140.1,234.1 164.7,227.7 189.4,246.8 214.1,217.7 238.8,231.6 263.5,217.8 288.2,202.4 312.9,299.8 337.5,291.5 362.2,279.6 386.9,256.0 411.6,274.9 436.3,273.0 461.0,264.6 485.7,277.8 510.3,271.6 535.0,294.7 559.7,306.6 584.4,317.0 609.1,324.2 633.8,315.9 658.5,325.8 683.1,337.5 707.8,326.4 732.5,299.8 757.2,318.6 781.9,322.2 806.6,338.0 831.3,316.2 855.9,306.5 880.6,305.6 905.3,279.1 930.0,281.2" fill="none" stroke="#8a8f98" stroke-width="2" opacity="0.85"/><polyline points="66.0,211.7 90.7,202.9 115.4,223.1 140.1,227.3 164.7,218.2 189.4,231.3 214.1,224.3 238.8,228.2 263.5,223.5 288.2,217.9 312.9,309.6 337.5,291.7 362.2,275.3 386.9,265.7 411.6,272.6 436.3,264.3 461.0,255.5 485.7,254.8 510.3,250.4 535.0,261.1 559.7,260.8 584.4,258.8 609.1,253.0 633.8,242.1 658.5,237.1 683.1,238.1 707.8,227.8 732.5,222.1 757.2,230.7 781.9,225.0 806.6,228.9 831.3,219.3 855.9,208.9 880.6,203.1 905.3,196.7 930.0,190.0" fill="none" stroke="#c0553f" stroke-width="2" opacity="0.85"/><polyline points="66.0,213.3 90.7,206.4 115.4,222.8 140.1,223.5 164.7,216.5 189.4,226.7 214.1,222.6 238.8,221.9 263.5,218.9 288.2,215.3 312.9,303.3 337.5,288.4 362.2,276.0 386.9,269.8 411.6,269.1 436.3,264.2 461.0,259.3 485.7,256.9 510.3,254.3 535.0,255.9 559.7,251.3 584.4,241.9 609.1,235.5 633.8,228.7 658.5,225.4 683.1,222.8 707.8,216.0 732.5,213.0 757.2,215.7 781.9,211.9 806.6,208.2 831.3,202.2 855.9,195.5 880.6,192.5 905.3,189.6 930.0,185.9" fill="none" stroke="#5a9e6f" stroke-width="2" opacity="0.85"/><polyline points="66.0,214.8 90.7,209.7 115.4,221.8 140.1,218.6 164.7,213.4 189.4,219.9 214.1,217.5 238.8,216.0 263.5,214.2 288.2,211.8 312.9,295.6 337.5,283.1 362.2,274.2 386.9,270.2 411.6,265.1 436.3,262.1 461.0,259.2 485.7,257.8 510.3,256.1 535.0,255.1 559.7,252.2 584.4,243.7 609.1,239.6 633.8,235.4 658.5,233.6 683.1,232.2 707.8,227.6 732.5,225.9 757.2,221.2 781.9,219.4 806.6,215.6 831.3,211.7 855.9,207.4 880.6,205.7 905.3,204.2 930.0,202.3" fill="none" stroke="#4a7fb5" stroke-width="2" opacity="0.85"/><text x="66.0" y="356" text-anchor="middle" font-size="9.5" fill="#9ca3af">23/12</text><text x="189.4" y="356" text-anchor="middle" font-size="9.5" fill="#9ca3af">24/05</text><text x="312.9" y="356" text-anchor="middle" font-size="9.5" fill="#9ca3af">24/10</text><text x="436.3" y="356" text-anchor="middle" font-size="9.5" fill="#9ca3af">25/03</text><text x="559.7" y="356" text-anchor="middle" font-size="9.5" fill="#9ca3af">25/08</text><text x="683.1" y="356" text-anchor="middle" font-size="9.5" fill="#9ca3af">26/01</text><text x="806.6" y="356" text-anchor="middle" font-size="9.5" fill="#9ca3af">26/06</text><text x="930.0" y="356" text-anchor="middle" font-size="9.5" fill="#9ca3af">26/11</text><line x1="938" y1="28.0" x2="958" y2="28.0" stroke="#3b6fd4" stroke-width="2.5"/><text x="964" y="32.0" font-size="11" fill="#4b5563">虚值P3档 <tspan fill="#9ca3af">(+27,482.0)</tspan></text><line x1="938" y1="48.0" x2="958" y2="48.0" stroke="#1a9c5b" stroke-width="2.5"/><text x="964" y="52.0" font-size="11" fill="#4b5563">虚值P1档 <tspan fill="#9ca3af">(+58,591.0)</tspan></text><line x1="938" y1="68.0" x2="958" y2="68.0" stroke="#d9363e" stroke-width="2.5"/><text x="964" y="72.0" font-size="11" fill="#4b5563">实值P1档 <tspan fill="#9ca3af">(+67,209.0)</tspan></text><line x1="938" y1="88.0" x2="958" y2="88.0" stroke="#2e8b9e" stroke-width="2.5"/><text x="964" y="92.0" font-size="11" fill="#4b5563">虚值P2档 <tspan fill="#9ca3af">(+38,972.0)</tspan></text><line x1="938" y1="108.0" x2="958" y2="108.0" stroke="#c9a227" stroke-width="2.5"/><text x="964" y="112.0" font-size="11" fill="#4b5563">实值P3档 <tspan fill="#9ca3af">(+78,585.0)</tspan></text><line x1="938" y1="128.0" x2="958" y2="128.0" stroke="#e8792b" stroke-width="2.5"/><text x="964" y="132.0" font-size="11" fill="#4b5563">实值P2档 <tspan fill="#9ca3af">(+67,411.0)</tspan></text><line x1="938" y1="148.0" x2="958" y2="148.0" stroke="#5a9e6f" stroke-width="2.5"/><text x="964" y="152.0" font-size="11" fill="#4b5563">虚值C2档 <tspan fill="#9ca3af">(+14,296.0)</tspan></text><line x1="938" y1="168.0" x2="958" y2="168.0" stroke="#c0553f" stroke-width="2.5"/><text x="964" y="172.0" font-size="11" fill="#4b5563">虚值C1档 <tspan fill="#9ca3af">(+12,494.0)</tspan></text><line x1="938" y1="188.0" x2="958" y2="188.0" stroke="#4a7fb5" stroke-width="2.5"/><text x="964" y="192.0" font-size="11" fill="#4b5563">虚值C3档 <tspan fill="#9ca3af">(+6,990.0)</tspan></text><line x1="938" y1="208.0" x2="958" y2="208.0" stroke="#7c5cbf" stroke-width="2.5"/><text x="964" y="212.0" font-size="11" fill="#4b5563">实值C1档 <tspan fill="#9ca3af">(+3,576.0)</tspan></text><line x1="938" y1="228.0" x2="958" y2="228.0" stroke="#b0568a" stroke-width="2.5"/><text x="964" y="232.0" font-size="11" fill="#4b5563">实值C2档 <tspan fill="#9ca3af">(-15,263.0)</tspan></text><line x1="938" y1="248.0" x2="958" y2="248.0" stroke="#8a8f98" stroke-width="2.5"/><text x="964" y="252.0" font-size="11" fill="#4b5563">实值C3档 <tspan fill="#9ca3af">(-28,193.0)</tspan></text></svg>
+</div>
+
+<div class="card">
+<h2>最大回撤对比</h2>
+<div class="note">按回撤绝对值排序，越短越稳</div>
+<svg viewBox="0 0 1080 340" width="100%" style="display:block"><text x="100" y="28" text-anchor="end" font-size="11" fill="#4b5563">虚值P3档</text><rect x="110" y="16" width="72.4" height="17" fill="#3b6fd4" opacity="0.8" rx="3"/><text x="190.4" y="29" font-size="10.5" fill="#6b7280">6,889</text><text x="100" y="54" text-anchor="end" font-size="11" fill="#4b5563">虚值P1档</text><rect x="110" y="42" width="163.1" height="17" fill="#1a9c5b" opacity="0.8" rx="3"/><text x="281.1" y="55" font-size="10.5" fill="#6b7280">15,513</text><text x="100" y="80" text-anchor="end" font-size="11" fill="#4b5563">实值P1档</text><rect x="110" y="68" width="191.3" height="17" fill="#d9363e" opacity="0.8" rx="3"/><text x="309.3" y="81" font-size="10.5" fill="#6b7280">18,193</text><text x="100" y="106" text-anchor="end" font-size="11" fill="#4b5563">虚值P2档</text><rect x="110" y="94" width="112.6" height="17" fill="#2e8b9e" opacity="0.8" rx="3"/><text x="230.6" y="107" font-size="10.5" fill="#6b7280">10,713</text><text x="100" y="132" text-anchor="end" font-size="11" fill="#4b5563">实值P3档</text><rect x="110" y="120" width="229.8" height="17" fill="#c9a227" opacity="0.8" rx="3"/><text x="347.8" y="133" font-size="10.5" fill="#6b7280">21,854</text><text x="100" y="158" text-anchor="end" font-size="11" fill="#4b5563">实值P2档</text><rect x="110" y="146" width="200.8" height="17" fill="#e8792b" opacity="0.8" rx="3"/><text x="318.8" y="159" font-size="10.5" fill="#6b7280">19,093</text><text x="100" y="184" text-anchor="end" font-size="11" fill="#4b5563">虚值C2档</text><rect x="110" y="172" width="454.2" height="17" fill="#5a9e6f" opacity="0.8" rx="3"/><text x="572.2" y="185" font-size="10.5" fill="#6b7280">43,202</text><text x="100" y="210" text-anchor="end" font-size="11" fill="#4b5563">虚值C1档</text><rect x="110" y="198" width="500.5" height="17" fill="#c0553f" opacity="0.8" rx="3"/><text x="618.5" y="211" font-size="10.5" fill="#6b7280">47,602</text><text x="100" y="236" text-anchor="end" font-size="11" fill="#4b5563">虚值C3档</text><rect x="110" y="224" width="402.3" height="17" fill="#4a7fb5" opacity="0.8" rx="3"/><text x="520.3" y="237" font-size="10.5" fill="#6b7280">38,263</text><text x="100" y="262" text-anchor="end" font-size="11" fill="#4b5563">实值C1档</text><rect x="110" y="250" width="522.1" height="17" fill="#7c5cbf" opacity="0.8" rx="3"/><text x="640.1" y="263" font-size="10.5" fill="#6b7280">49,660</text><text x="100" y="288" text-anchor="end" font-size="11" fill="#4b5563">实值C2档</text><rect x="110" y="276" width="535.4" height="17" fill="#b0568a" opacity="0.8" rx="3"/><text x="653.4" y="289" font-size="10.5" fill="#6b7280">50,924</text><text x="100" y="314" text-anchor="end" font-size="11" fill="#4b5563">实值C3档</text><rect x="110" y="302" width="680.0" height="17" fill="#8a8f98" opacity="0.8" rx="3"/><text x="798.0" y="315" font-size="10.5" fill="#6b7280">64,673</text></svg>
+</div>
+
+<div class="card">
+<h2>核心结论</h2>
+<ul>
+<li><span class="badge b-red">卖Put全面盈利</span>过去3年上证50从2405涨到2786，卖方Put全部正收益。<b>实值P3档</b>累计最高（+78,585元），<b>虚值P3档</b>收益/回撤比最优（3.99）且回撤最小（6,889元）。</li>
+<li><span class="badge b-green">卖Call几乎亏损</span>指数上行让Call卖方承压：<b>实值C3档</b>累计亏损−28,193元、回撤高达64,673元；只有虚值Call浅档（C1/C2）小幅盈利。这与Put方向完全镜像。</li>
+<li><b>档位越深并非越好：</b>Put实值从1档到3档，收益升（6.7万→7.9万）但回撤也放大（1.8万→2.2万）；虚值Put则相反——档位越深越保守（P3回撤仅6,889元），收益递减（5.9万→2.7万）。</li>
+<li><b>风险收益权衡：</b>追求绝对收益选实值P3档；追求稳健（低回撤、高夏普）选虚值P3档或虚值P2档；实值Call深档在本轮上涨行情中是明确的反例。</li>
+<li><b>2026年3月急跌</b>是共同的压力测试点：实值P1档单月−14,894元，而虚值P3档该月仍接近打平或小幅亏损，体现深度虚值的缓冲价值。</li>
+</ul>
+<div class="hl2"><b>为什么Put全胜、Call全败：</b>卖方的盈亏取决于标的的净方向。3年上证50累计上涨约16%，卖Put=赌"不跌"，时间价值衰减站在卖方一边；卖Call=赌"不涨"，恰好逆势。这提醒：期权卖方策略的胜负手是<b>方向判断</b>，而非策略本身优劣——若行情换成单边下跌，结论将完全反转。</div>
+</div>
+
+<div class="card">
+<h2>稳健之选：虚值P3档 逐月明细</h2>
+<div class="note">累计 +27,482.0 元 · 回撤 6,889 元 · 胜率 32/36</div>
+<table><thead><tr><th>#</th><th>合约月</th><th>开仓指数</th><th>到期指数</th><th>净盈亏</th><th>累计</th></tr></thead>
+<tbody><tr><td class="mono">01</td><td class="mono">202312</td>
+<td class="mono">2405</td><td class="mono">2245</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-9,271</td>
+<td class="mono" style="color:#1a9c5b">-9,271</td></tr><tr><td class="mono">02</td><td class="mono">202401</td>
+<td class="mono">2251</td><td class="mono">2244</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+2,480</td>
+<td class="mono" style="color:#d9363e">-6,791</td></tr><tr><td class="mono">03</td><td class="mono">202402</td>
+<td class="mono">2231</td><td class="mono">2372</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+3,660</td>
+<td class="mono" style="color:#d9363e">-3,131</td></tr><tr><td class="mono">04</td><td class="mono">202403</td>
+<td class="mono">2369</td><td class="mono">2427</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+2,380</td>
+<td class="mono" style="color:#d9363e">-751</td></tr><tr><td class="mono">05</td><td class="mono">202404</td>
+<td class="mono">2438</td><td class="mono">2431</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+1,860</td>
+<td class="mono" style="color:#d9363e">+1,109</td></tr><tr><td class="mono">06</td><td class="mono">202405</td>
+<td class="mono">2425</td><td class="mono">2524</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+1,040</td>
+<td class="mono" style="color:#d9363e">+2,149</td></tr><tr><td class="mono">07</td><td class="mono">202406</td>
+<td class="mono">2533</td><td class="mono">2399</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+436</td>
+<td class="mono" style="color:#d9363e">+2,585</td></tr><tr><td class="mono">08</td><td class="mono">202407</td>
+<td class="mono">2404</td><td class="mono">2457</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+2,140</td>
+<td class="mono" style="color:#d9363e">+4,725</td></tr><tr><td class="mono">09</td><td class="mono">202408</td>
+<td class="mono">2433</td><td class="mono">2345</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-1,555</td>
+<td class="mono" style="color:#1a9c5b">+3,170</td></tr><tr><td class="mono">10</td><td class="mono">202409</td>
+<td class="mono">2357</td><td class="mono">2233</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-5,334</td>
+<td class="mono" style="color:#1a9c5b">-2,164</td></tr><tr><td class="mono">11</td><td class="mono">202410</td>
+<td class="mono">2243</td><td class="mono">2682</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+780</td>
+<td class="mono" style="color:#d9363e">-1,384</td></tr><tr><td class="mono">12</td><td class="mono">202411</td>
+<td class="mono">2681</td><td class="mono">2671</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+2,480</td>
+<td class="mono" style="color:#d9363e">+1,096</td></tr><tr><td class="mono">13</td><td class="mono">202412</td>
+<td class="mono">2678</td><td class="mono">2648</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+2,400</td>
+<td class="mono" style="color:#d9363e">+3,496</td></tr><tr><td class="mono">14</td><td class="mono">202501</td>
+<td class="mono">2671</td><td class="mono">2582</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+1,120</td>
+<td class="mono" style="color:#d9363e">+4,616</td></tr><tr><td class="mono">15</td><td class="mono">202502</td>
+<td class="mono">2589</td><td class="mono">2682</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+900</td>
+<td class="mono" style="color:#d9363e">+5,516</td></tr><tr><td class="mono">16</td><td class="mono">202503</td>
+<td class="mono">2674</td><td class="mono">2675</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+760</td>
+<td class="mono" style="color:#d9363e">+6,276</td></tr><tr><td class="mono">17</td><td class="mono">202504</td>
+<td class="mono">2693</td><td class="mono">2658</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+360</td>
+<td class="mono" style="color:#d9363e">+6,636</td></tr><tr><td class="mono">18</td><td class="mono">202505</td>
+<td class="mono">2653</td><td class="mono">2717</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+1,140</td>
+<td class="mono" style="color:#d9363e">+7,776</td></tr><tr><td class="mono">19</td><td class="mono">202506</td>
+<td class="mono">2705</td><td class="mono">2674</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+1,100</td>
+<td class="mono" style="color:#d9363e">+8,876</td></tr><tr><td class="mono">20</td><td class="mono">202507</td>
+<td class="mono">2685</td><td class="mono">2765</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+680</td>
+<td class="mono" style="color:#d9363e">+9,556</td></tr><tr><td class="mono">21</td><td class="mono">202508</td>
+<td class="mono">2772</td><td class="mono">2833</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+660</td>
+<td class="mono" style="color:#d9363e">+10,216</td></tr><tr><td class="mono">22</td><td class="mono">202509</td>
+<td class="mono">2839</td><td class="mono">2910</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+1,120</td>
+<td class="mono" style="color:#d9363e">+11,336</td></tr><tr><td class="mono">23</td><td class="mono">202510</td>
+<td class="mono">2922</td><td class="mono">2968</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+1,300</td>
+<td class="mono" style="color:#d9363e">+12,636</td></tr><tr><td class="mono">24</td><td class="mono">202511</td>
+<td class="mono">2975</td><td class="mono">2956</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+1,880</td>
+<td class="mono" style="color:#d9363e">+14,516</td></tr><tr><td class="mono">25</td><td class="mono">202512</td>
+<td class="mono">2951</td><td class="mono">3004</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+1,480</td>
+<td class="mono" style="color:#d9363e">+15,996</td></tr><tr><td class="mono">26</td><td class="mono">202601</td>
+<td class="mono">3020</td><td class="mono">3080</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+780</td>
+<td class="mono" style="color:#d9363e">+16,776</td></tr><tr><td class="mono">27</td><td class="mono">202602</td>
+<td class="mono">3076</td><td class="mono">3041</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+1,180</td>
+<td class="mono" style="color:#d9363e">+17,956</td></tr><tr><td class="mono">28</td><td class="mono">202603</td>
+<td class="mono">3055</td><td class="mono">2884</td>
+<td class="mono" style="color:#1a9c5b;font-weight:600">-5,494</td>
+<td class="mono" style="color:#1a9c5b">+12,462</td></tr><tr><td class="mono">29</td><td class="mono">202604</td>
+<td class="mono">2792</td><td class="mono">2911</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+2,840</td>
+<td class="mono" style="color:#d9363e">+15,302</td></tr><tr><td class="mono">30</td><td class="mono">202605</td>
+<td class="mono">2934</td><td class="mono">2958</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+840</td>
+<td class="mono" style="color:#d9363e">+16,142</td></tr><tr><td class="mono">31</td><td class="mono">202606</td>
+<td class="mono">2935</td><td class="mono">3013</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+1,760</td>
+<td class="mono" style="color:#d9363e">+17,902</td></tr><tr><td class="mono">32</td><td class="mono">202607</td>
+<td class="mono">2927</td><td class="mono">2828</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+2,320</td>
+<td class="mono" style="color:#d9363e">+20,222</td></tr><tr><td class="mono">33</td><td class="mono">202608</td>
+<td class="mono">2913</td><td class="mono">2884</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+3,780</td>
+<td class="mono" style="color:#d9363e">+24,002</td></tr><tr><td class="mono">34</td><td class="mono">202609</td>
+<td class="mono">2871</td><td class="mono">2861</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+1,480</td>
+<td class="mono" style="color:#d9363e">+25,482</td></tr><tr><td class="mono">35</td><td class="mono">202610</td>
+<td class="mono">2887</td><td class="mono">2768</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+580</td>
+<td class="mono" style="color:#d9363e">+26,062</td></tr><tr><td class="mono">36</td><td class="mono">202611</td>
+<td class="mono">2774</td><td class="mono">2786</td>
+<td class="mono" style="color:#d9363e;font-weight:600">+1,420</td>
+<td class="mono" style="color:#d9363e">+27,482</td></tr></tbody></table>
+</div>
+
+<div class="card">
+<h2>数据说明</h2>
+<ul>
+<li>行权价网格：指数&lt;2500取25点档、≥2500取50点档；实值Put=K&gt;S、虚值Put=K&lt;S、实值Call=K&lt;S、虚值Call=K&gt;S，1/2/3档为距S的第1/2/3个档位。</li>
+<li>权利金取开仓日收盘价，到期盈亏=权利金−内在价值（Put: max(K−S_T,0)；Call: max(S_T−K,0)），×100元/点。</li>
+<li>到期结算价以指数收盘价近似，遇节假日顺延；未计手续费、保证金成本与滑点，为毛收益。</li>
+<li>数据源：新浪财经（中金所HO期权日线 + 上证50指数日线），经 AkShare 获取。</li>
+</ul>
+</div>
+
+<div class="foot">回测生成于 2026-11-27 · 仅供研究参考，不构成投资建议</div>
+</div></body></html>
