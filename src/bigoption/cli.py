@@ -1,0 +1,69 @@
+"""命令行入口。"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from . import data as D
+from .engine import Backtest, Settings
+from .report import write_result, write_summary
+
+
+def cmd_backtest(args: argparse.Namespace) -> None:
+    raw = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    settings = Settings.from_dict(raw)
+    if args.fee is not None:
+        settings.fee_per_contract_per_side = args.fee
+    if args.slippage is not None:
+        settings.slippage_points_per_side = args.slippage
+    index = D.load_index_daily(args.index)
+    options = D.load_option_daily(args.options)
+    engine = Backtest(settings, index, options)
+    gross_engine = Backtest(settings.with_zero_cost(), index, options)
+
+    out = Path(args.output)
+    results, gross = [], {}
+    for spec in settings.strategies:
+        result = engine.run(spec)
+        results.append(result)
+        gross[result.name] = gross_engine.run(spec)
+        write_result(result, out / result.name)
+    write_summary(results, gross, out)
+    print(f"已完成 {len(results)} 个策略，输出目录: {out}")
+    if engine.warnings:
+        print(f"警告 {len(engine.warnings)} 条，前 5 条：")
+        for w in engine.warnings[:5]:
+            print(" -", w)
+
+
+def cmd_audit(args: argparse.Namespace) -> None:
+    index = D.load_index_daily(args.index)
+    options = D.load_option_daily(args.options)
+    result = D.audit(index, options)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="bigoption")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    b = sub.add_parser("backtest", help="运行全部策略")
+    b.add_argument("--config", default="config/strategies.json")
+    b.add_argument("--index", default="data/raw/index_daily.csv")
+    b.add_argument("--options", default="data/raw/option_daily.csv")
+    b.add_argument("--output", default="reports_v2")
+    b.add_argument("--fee", type=float, default=None, help="覆盖每手每边手续费")
+    b.add_argument("--slippage", type=float, default=None, help="覆盖每边滑点（点）")
+    b.set_defaults(func=cmd_backtest)
+
+    a = sub.add_parser("audit", help="数据质量审计")
+    a.add_argument("--index", default="data/raw/index_daily.csv")
+    a.add_argument("--options", default="data/raw/option_daily.csv")
+    a.set_defaults(func=cmd_audit)
+    return p
+
+
+def main() -> None:
+    args = build_parser().parse_args()
+    args.func(args)

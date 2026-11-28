@@ -1,0 +1,77 @@
+import sys
+import unittest
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from bigoption.engine import Backtest, Settings
+from bigoption.model import (add_months, expiry_date, intrinsic, select_strike,
+                             strike_grid, third_friday)
+
+
+class TestModel(unittest.TestCase):
+    def test_third_friday(self):
+        self.assertEqual(third_friday(2026, 11), date(2026, 11, 20))
+
+    def test_expiry_shift(self):
+        days = [date(2026, 11, d) for d in range(1, 31) if d != 20]
+        self.assertEqual(expiry_date(2026, 11, days), date(2026, 11, 21))
+
+    def test_add_months(self):
+        self.assertEqual(add_months(2026, 11, 3), (2027, 2))
+
+    def test_strike_grid(self):
+        g = strike_grid("HO")
+        self.assertIn(2425.0, g)
+        self.assertIn(2550.0, g)
+        self.assertNotIn(2525.0, g)
+
+    def test_select_strike_itm_put(self):
+        self.assertEqual(select_strike("HO", 2404.77, "P", "itm", 1), 2425.0)
+
+    def test_intrinsic(self):
+        self.assertAlmostEqual(intrinsic("P", 2425, 2245.29), 179.71)
+        self.assertEqual(intrinsic("C", 2425, 2245.29), 0.0)
+
+
+class TestEngine(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.settings = Settings(
+            index_symbols={"HO": "000016"}, start_year=2023, end_year=2026,
+            initial_capital=1_000_000, option_multiplier=100,
+            fee_per_contract_per_side=15.0, slippage_points_per_side=2.0,
+            short_margin_rate=0.15, settle_price_mode="index_close",
+            mark_price_field="close",
+        )
+
+    def test_known_period_matches_v1(self):
+        """实1档 Put 空、零成本：应与 v1 的 +67,208 元一致。"""
+        from bigoption import data as D
+        index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")
+        options = D.load_option_daily(ROOT / "data/raw/option_daily.csv")
+        spec = {"name": "HO_实P1_空_月", "symbol": "HO", "kind": "single",
+                "cp": "P", "moneyness": "itm", "tier": 1,
+                "position": "short", "hold_months": 1}
+        zero = self.settings.with_zero_cost()
+        result = Backtest(zero, index, options).run(spec)
+        self.assertEqual(len(result.cycles), 36)
+        self.assertAlmostEqual(result.metrics["total"], 67208, delta=1)
+
+    def test_costs_are_positive_drag(self):
+        from bigoption import data as D
+        index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")
+        options = D.load_option_daily(ROOT / "data/raw/option_daily.csv")
+        spec = {"name": "HO_实P1_空_月", "symbol": "HO", "kind": "single",
+                "cp": "P", "moneyness": "itm", "tier": 1,
+                "position": "short", "hold_months": 1}
+        gross = Backtest(self.settings.with_zero_cost(), index, options).run(spec)
+        net = Backtest(self.settings, index, options).run(spec)
+        self.assertLess(net.metrics["total"], gross.metrics["total"])
+        self.assertAlmostEqual(gross.metrics["total"] - net.metrics["total"], 8280, delta=1)
+
+
+if __name__ == "__main__":
+    unittest.main()
