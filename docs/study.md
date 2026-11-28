@@ -1,0 +1,73 @@
+# Walk-forward 样本外检验
+
+## 为什么需要它
+
+`backtest` 回答"某个策略在样本期内赚了多少"，`study` 回答"**如果只依据过去一段行情挑策略，在随后没见过的行情里还能不能赚钱**"。
+
+v2 已披露前后半样本收益差约 3.6 倍，但那仍是事后切分。Walk-forward 把这件事变成实验流水线：
+
+1. 训练窗：跑全部候选策略，按目标指标选出 top N；
+2. 测试窗：**只用选出的策略**跑一遍，记录样本外表现；
+3. 滚动到下一个 fold，重复；最后汇总所有样本外观测并自动写结论文案。
+
+测试窗的数据**不参与**策略选择，因此可以对"从 162 个策略里挑最优"这一偏差做直接检验。
+
+## 用法
+
+```bash
+PYTHONPATH=src python3 -m bigoption study \
+  --output reports_v2_study \
+  --train-months 12 --test-months 12 --mode anchored \
+  --objective return_mdd_ratio --top 5 --min-cycles 6
+```
+
+常用参数：
+
+| 参数 | 默认 | 含义 |
+| --- | --- | --- |
+| `--mode` | `anchored` | `anchored`=训练窗从样本起点扩展；`rolling`=训练窗固定长度滚动 |
+| `--train-months` / `--test-months` | 12 / 12 | 训练/测试窗长度（月） |
+| `--step-months` | = `test-months` | 相邻 fold 的间隔 |
+| `--start-ym` / `--end-ym` | 配置的起止 | 实验样本区间（`YYYYMM`） |
+| `--objective` | `return_mdd_ratio` | 训练窗选择指标，可用 `total` / `sharpe` / `win_rate` 等 |
+| `--top` | 5 | 每期入选策略数 |
+| `--min-cycles` | 6 | 训练窗最少有效期数，避免短样本偶然最优 |
+| `--min-total` | 无 | 可选：训练窗收益下限（如 0 表示只选盈利策略） |
+| `--max-stale` / `--max-low-liquidity` | 无 | 可选：数据质量/流动性硬约束 |
+| `--fee` / `--slippage` | 配置的成本 | 可覆盖成本口径做压力测试 |
+
+## 输出
+
+| 文件 | 内容 |
+| --- | --- |
+| `folds.csv` | 每个 fold 的训练/测试窗口与入选策略 |
+| `oos_summary.csv` | 入选策略的样本内指标与样本外指标逐行对照 |
+| `oos_equity.csv` | 每个入选策略在测试窗的逐日权益（首尾相接） |
+| `study.json` | 结构化结果，便于二次分析或自动生成报告 |
+| `study.md` | 完整报告，含**自动生成的结论文案**，可贴入 README |
+
+## 怎么读结论
+
+- **样本外为正比例**：入选策略在测试窗盈利的次数占比。接近 50% 说明选策略的能力接近随机。
+- **样本外/样本内收益比**：衡量"样本内最优"的收益衰减程度；远小于 1 说明样本内指标被高估。
+- **跨窗口入选重合度**：同一策略是否反复入选。重合度低说明排名不稳定。
+- 这些指标仍基于**同一段历史数据**：它约束了选择偏差，但不涵盖流动性冲击、尾部风险与执行误差，不能外推为未来收益。
+
+## 与声明式策略 DSL 的关系
+
+Walk-forward 会批量跑全部候选策略，前提是"新增策略"足够便宜。因此策略形态已从引擎的 `if kind == ...` 分支改为 `config/strategies.json` 中的声明式 `legs`：
+
+```json
+{
+  "name": "IO_铁鹰_月", "symbol": "IO", "kind": "iron_condor",
+  "hold_months": 1,
+  "legs": [
+    {"cp": "P", "offset": -1, "side": -1},
+    {"cp": "P", "offset": -2, "side": 1},
+    {"cp": "C", "offset": 1, "side": -1},
+    {"cp": "C", "offset": 2, "side": 1}
+  ]
+}
+```
+
+`offset` 是相对 ATM 的行权价档数；`ref: "spot"` + `moneyness/tier` 则保留"按标的价格选实虚档"的旧口径；`month: "far"` 表示次月腿。旧配置（只有 `kind`）由 `dsl.py` 的模板渲染，仍然可用，也可运行 `scripts/migrate_config.py` 升级为显式 `legs`。

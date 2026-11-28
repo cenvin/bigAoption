@@ -1,5 +1,5 @@
 {
-  "description": "bigAoption v2 回测配置：日期与合约由规则生成，原始行情来自 data/raw/",
+  "description": "bigAoption v2 回测配置：日期与合约由规则生成，原始行情来自 data/raw/；策略腿由 legs 声明式定义，kind 仅作分组标签",
   "index_symbols": {
     "HO": "000016",
     "IO": "000300",
@@ -23,7 +23,19 @@
       "moneyness": "itm",
       "tier": 1,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_实P2_空_月",
@@ -33,7 +45,19 @@
       "moneyness": "itm",
       "tier": 2,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 2,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_实P3_空_月",
@@ -43,7 +67,19 @@
       "moneyness": "itm",
       "tier": 3,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_实P4_空_月",
@@ -53,7 +89,19 @@
       "moneyness": "itm",
       "tier": 4,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 4,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_实P5_空_月",
@@ -63,7 +111,19 @@
       "moneyness": "itm",
       "tier": 5,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 5,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_虚P1_空_月",
@@ -73,7 +133,19 @@
       "moneyness": "otm",
       "tier": 1,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_虚P2_空_月",
@@ -83,7 +155,19 @@
       "moneyness": "otm",
       "tier": 2,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 2,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_虚P3_空_月",
@@ -93,7 +177,19 @@
       "moneyness": "otm",
       "tier": 3,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_虚P4_空_月",
@@ -103,7 +199,19 @@
       "moneyness": "otm",
       "tier": 4,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 4,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_虚P5_空_月",
@@ -113,7 +221,19 @@
       "moneyness": "otm",
       "tier": 5,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 5,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_实C1_空_月",
@@ -123,7 +243,19 @@
       "moneyness": "itm",
       "tier": 1,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_实C2_空_月",
@@ -133,7 +265,19 @@
       "moneyness": "itm",
       "tier": 2,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 2,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_实C3_空_月",
@@ -143,7 +287,19 @@
       "moneyness": "itm",
       "tier": 3,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_虚C1_空_月",
@@ -153,7 +309,19 @@
       "moneyness": "otm",
       "tier": 1,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_虚C2_空_月",
@@ -163,7 +331,19 @@
       "moneyness": "otm",
       "tier": 2,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 2,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_虚C3_空_月",
@@ -173,7 +353,19 @@
       "moneyness": "otm",
       "tier": 3,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_实P3_多_月",
@@ -183,7 +375,19 @@
       "moneyness": "itm",
       "tier": 3,
       "position": "long",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 3,
+          "side": 1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_实P3_空_季",
@@ -193,7 +397,19 @@
       "moneyness": "itm",
       "tier": 3,
       "position": "short",
-      "hold_months": 3
+      "hold_months": 3,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_实P1_空_月",
@@ -203,7 +419,19 @@
       "moneyness": "itm",
       "tier": 1,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_实P3_空_月",
@@ -213,7 +441,19 @@
       "moneyness": "itm",
       "tier": 3,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_实P5_空_月",
@@ -223,7 +463,19 @@
       "moneyness": "itm",
       "tier": 5,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 5,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_实P1_空_月",
@@ -233,7 +485,19 @@
       "moneyness": "itm",
       "tier": 1,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_实P3_空_月",
@@ -243,7 +507,19 @@
       "moneyness": "itm",
       "tier": 3,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_实P5_空_月",
@@ -253,125 +529,615 @@
       "moneyness": "itm",
       "tier": 5,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 5,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_跨式_多_月",
       "symbol": "HO",
       "kind": "straddle",
       "position": "long",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "atm",
+          "offset": 0,
+          "side": 1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "atm",
+          "offset": 0,
+          "side": 1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_宽跨式_空_月",
       "symbol": "HO",
       "kind": "strangle",
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_备兑开仓_月",
       "symbol": "HO",
       "kind": "covered_call",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": 1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_日历价差_月",
       "symbol": "HO",
       "kind": "calendar",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "atm",
+          "offset": 0,
+          "side": -1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "ref": "atm",
+          "offset": 0,
+          "month": "far",
+          "side": 1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        }
+      ]
     },
     {
       "name": "HO_跨式_空_月",
       "symbol": "HO",
       "kind": "straddle",
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "atm",
+          "offset": 0,
+          "side": -1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "atm",
+          "offset": 0,
+          "side": -1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_宽跨式_多_月",
       "symbol": "HO",
       "kind": "strangle",
       "position": "long",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": 1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": 1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_牛市认购价差_月",
       "symbol": "HO",
       "kind": "bull_call_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_熊市认沽价差_月",
       "symbol": "HO",
       "kind": "bear_put_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_牛市认沽价差_月",
       "symbol": "HO",
       "kind": "bull_put_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_熊市认购价差_月",
       "symbol": "HO",
       "kind": "bear_call_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_认购蝶式_多_月",
       "symbol": "HO",
       "kind": "long_call_butterfly",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": -1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_认购蝶式_空_月",
       "symbol": "HO",
       "kind": "short_call_butterfly",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_铁鹰_月",
       "symbol": "HO",
       "kind": "iron_condor",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_铁蝶_月",
       "symbol": "HO",
       "kind": "iron_butterfly",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_保护性认沽_月",
       "symbol": "HO",
       "kind": "protective_put",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": 1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_合成多头_月",
       "symbol": "HO",
       "kind": "synthetic_long",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_比率价差_月",
       "symbol": "HO",
       "kind": "ratio_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": -1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -3,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_反向比率_月",
       "symbol": "HO",
       "kind": "backspread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": 1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_对角价差_月",
       "symbol": "HO",
       "kind": "diagonal_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        }
+      ]
     },
     {
       "name": "IO_实P2_空_月",
@@ -381,7 +1147,19 @@
       "moneyness": "itm",
       "tier": 2,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 2,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_实P4_空_月",
@@ -391,7 +1169,19 @@
       "moneyness": "itm",
       "tier": 4,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 4,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_虚P1_空_月",
@@ -401,7 +1191,19 @@
       "moneyness": "otm",
       "tier": 1,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_虚P2_空_月",
@@ -411,7 +1213,19 @@
       "moneyness": "otm",
       "tier": 2,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 2,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_虚P3_空_月",
@@ -421,7 +1235,19 @@
       "moneyness": "otm",
       "tier": 3,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_虚P4_空_月",
@@ -431,7 +1257,19 @@
       "moneyness": "otm",
       "tier": 4,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 4,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_虚P5_空_月",
@@ -441,7 +1279,19 @@
       "moneyness": "otm",
       "tier": 5,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 5,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_实C1_空_月",
@@ -451,7 +1301,19 @@
       "moneyness": "itm",
       "tier": 1,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_实C2_空_月",
@@ -461,7 +1323,19 @@
       "moneyness": "itm",
       "tier": 2,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 2,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_实C3_空_月",
@@ -471,7 +1345,19 @@
       "moneyness": "itm",
       "tier": 3,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_虚C1_空_月",
@@ -481,7 +1367,19 @@
       "moneyness": "otm",
       "tier": 1,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_虚C2_空_月",
@@ -491,7 +1389,19 @@
       "moneyness": "otm",
       "tier": 2,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 2,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_虚C3_空_月",
@@ -501,7 +1411,19 @@
       "moneyness": "otm",
       "tier": 3,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_实P3_多_月",
@@ -511,7 +1433,19 @@
       "moneyness": "itm",
       "tier": 3,
       "position": "long",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 3,
+          "side": 1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_实P3_空_季",
@@ -521,125 +1455,615 @@
       "moneyness": "itm",
       "tier": 3,
       "position": "short",
-      "hold_months": 3
+      "hold_months": 3,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_跨式_多_月",
       "symbol": "IO",
       "kind": "straddle",
       "position": "long",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "atm",
+          "offset": 0,
+          "side": 1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "atm",
+          "offset": 0,
+          "side": 1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_宽跨式_空_月",
       "symbol": "IO",
       "kind": "strangle",
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_备兑开仓_月",
       "symbol": "IO",
       "kind": "covered_call",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": 1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_日历价差_月",
       "symbol": "IO",
       "kind": "calendar",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "atm",
+          "offset": 0,
+          "side": -1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "ref": "atm",
+          "offset": 0,
+          "month": "far",
+          "side": 1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        }
+      ]
     },
     {
       "name": "IO_跨式_空_月",
       "symbol": "IO",
       "kind": "straddle",
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "atm",
+          "offset": 0,
+          "side": -1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "atm",
+          "offset": 0,
+          "side": -1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_宽跨式_多_月",
       "symbol": "IO",
       "kind": "strangle",
       "position": "long",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": 1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": 1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_牛市认购价差_月",
       "symbol": "IO",
       "kind": "bull_call_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_熊市认沽价差_月",
       "symbol": "IO",
       "kind": "bear_put_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_牛市认沽价差_月",
       "symbol": "IO",
       "kind": "bull_put_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_熊市认购价差_月",
       "symbol": "IO",
       "kind": "bear_call_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_认购蝶式_多_月",
       "symbol": "IO",
       "kind": "long_call_butterfly",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": -1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_认购蝶式_空_月",
       "symbol": "IO",
       "kind": "short_call_butterfly",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_铁鹰_月",
       "symbol": "IO",
       "kind": "iron_condor",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_铁蝶_月",
       "symbol": "IO",
       "kind": "iron_butterfly",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_保护性认沽_月",
       "symbol": "IO",
       "kind": "protective_put",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": 1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_合成多头_月",
       "symbol": "IO",
       "kind": "synthetic_long",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_比率价差_月",
       "symbol": "IO",
       "kind": "ratio_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": -1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -3,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_反向比率_月",
       "symbol": "IO",
       "kind": "backspread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": 1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_对角价差_月",
       "symbol": "IO",
       "kind": "diagonal_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        }
+      ]
     },
     {
       "name": "MO_实P2_空_月",
@@ -649,7 +2073,19 @@
       "moneyness": "itm",
       "tier": 2,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 2,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_实P4_空_月",
@@ -659,7 +2095,19 @@
       "moneyness": "itm",
       "tier": 4,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 4,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_虚P1_空_月",
@@ -669,7 +2117,19 @@
       "moneyness": "otm",
       "tier": 1,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_虚P2_空_月",
@@ -679,7 +2139,19 @@
       "moneyness": "otm",
       "tier": 2,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 2,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_虚P3_空_月",
@@ -689,7 +2161,19 @@
       "moneyness": "otm",
       "tier": 3,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_虚P4_空_月",
@@ -699,7 +2183,19 @@
       "moneyness": "otm",
       "tier": 4,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 4,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_虚P5_空_月",
@@ -709,7 +2205,19 @@
       "moneyness": "otm",
       "tier": 5,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 5,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_实C1_空_月",
@@ -719,7 +2227,19 @@
       "moneyness": "itm",
       "tier": 1,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_实C2_空_月",
@@ -729,7 +2249,19 @@
       "moneyness": "itm",
       "tier": 2,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 2,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_实C3_空_月",
@@ -739,7 +2271,19 @@
       "moneyness": "itm",
       "tier": 3,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_虚C1_空_月",
@@ -749,7 +2293,19 @@
       "moneyness": "otm",
       "tier": 1,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_虚C2_空_月",
@@ -759,7 +2315,19 @@
       "moneyness": "otm",
       "tier": 2,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 2,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_虚C3_空_月",
@@ -769,7 +2337,19 @@
       "moneyness": "otm",
       "tier": 3,
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_实P3_多_月",
@@ -779,7 +2359,19 @@
       "moneyness": "itm",
       "tier": 3,
       "position": "long",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 3,
+          "side": 1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_实P3_空_季",
@@ -789,257 +2381,1500 @@
       "moneyness": "itm",
       "tier": 3,
       "position": "short",
-      "hold_months": 3
+      "hold_months": 3,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_跨式_多_月",
       "symbol": "MO",
       "kind": "straddle",
       "position": "long",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "atm",
+          "offset": 0,
+          "side": 1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "atm",
+          "offset": 0,
+          "side": 1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_宽跨式_空_月",
       "symbol": "MO",
       "kind": "strangle",
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_备兑开仓_月",
       "symbol": "MO",
       "kind": "covered_call",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": 1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_日历价差_月",
       "symbol": "MO",
       "kind": "calendar",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "atm",
+          "offset": 0,
+          "side": -1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "ref": "atm",
+          "offset": 0,
+          "month": "far",
+          "side": 1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        }
+      ]
     },
     {
       "name": "MO_跨式_空_月",
       "symbol": "MO",
       "kind": "straddle",
       "position": "short",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "atm",
+          "offset": 0,
+          "side": -1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "atm",
+          "offset": 0,
+          "side": -1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_宽跨式_多_月",
       "symbol": "MO",
       "kind": "strangle",
       "position": "long",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": 1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": 1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_牛市认购价差_月",
       "symbol": "MO",
       "kind": "bull_call_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_熊市认沽价差_月",
       "symbol": "MO",
       "kind": "bear_put_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_牛市认沽价差_月",
       "symbol": "MO",
       "kind": "bull_put_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_熊市认购价差_月",
       "symbol": "MO",
       "kind": "bear_call_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_认购蝶式_多_月",
       "symbol": "MO",
       "kind": "long_call_butterfly",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": -1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_认购蝶式_空_月",
       "symbol": "MO",
       "kind": "short_call_butterfly",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_铁鹰_月",
       "symbol": "MO",
       "kind": "iron_condor",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_铁蝶_月",
       "symbol": "MO",
       "kind": "iron_butterfly",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_保护性认沽_月",
       "symbol": "MO",
       "kind": "protective_put",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": 1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_合成多头_月",
       "symbol": "MO",
       "kind": "synthetic_long",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_比率价差_月",
       "symbol": "MO",
       "kind": "ratio_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": -1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -3,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_反向比率_月",
       "symbol": "MO",
       "kind": "backspread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": 1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_对角价差_月",
       "symbol": "MO",
       "kind": "diagonal_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        }
+      ]
     },
     {
       "name": "HO_领口_月",
       "symbol": "HO",
       "kind": "collar",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": 1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_箱体_月",
       "symbol": "HO",
       "kind": "box_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "margin_policy": "deterministic"
     },
     {
       "name": "HO_转换_月",
       "symbol": "HO",
       "kind": "conversion",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": 1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "margin_policy": "deterministic"
     },
     {
       "name": "HO_反转换_月",
       "symbol": "HO",
       "kind": "reversal",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": -1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "margin_policy": "deterministic"
     },
     {
       "name": "HO_JellyRoll_月",
       "symbol": "HO",
       "kind": "jelly_roll",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "month": "far",
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        }
+      ]
     },
     {
       "name": "IO_领口_月",
       "symbol": "IO",
       "kind": "collar",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": 1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_箱体_月",
       "symbol": "IO",
       "kind": "box_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "margin_policy": "deterministic"
     },
     {
       "name": "IO_转换_月",
       "symbol": "IO",
       "kind": "conversion",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": 1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "margin_policy": "deterministic"
     },
     {
       "name": "IO_反转换_月",
       "symbol": "IO",
       "kind": "reversal",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": -1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "margin_policy": "deterministic"
     },
     {
       "name": "IO_JellyRoll_月",
       "symbol": "IO",
       "kind": "jelly_roll",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "month": "far",
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        }
+      ]
     },
     {
       "name": "MO_领口_月",
       "symbol": "MO",
       "kind": "collar",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": 1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_箱体_月",
       "symbol": "MO",
       "kind": "box_spread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "margin_policy": "deterministic"
     },
     {
       "name": "MO_转换_月",
       "symbol": "MO",
       "kind": "conversion",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": 1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "margin_policy": "deterministic"
     },
     {
       "name": "MO_反转换_月",
       "symbol": "MO",
       "kind": "reversal",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": -1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "margin_policy": "deterministic"
     },
     {
       "name": "MO_JellyRoll_月",
       "symbol": "MO",
       "kind": "jelly_roll",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "month": "far",
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        }
+      ]
     },
     {
       "name": "HO_破翼蝶式_月",
       "symbol": "HO",
       "kind": "broken_wing_butterfly",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": -2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_买入Guts_月",
       "symbol": "HO",
       "kind": "long_guts",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": 1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": -1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_卖出Guts_月",
       "symbol": "HO",
       "kind": "short_guts",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_认购比率_月",
       "symbol": "HO",
       "kind": "call_ratio",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 3,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_认沽反向比率_月",
       "symbol": "HO",
       "kind": "put_backspread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": 1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_双日历_月",
       "symbol": "HO",
       "kind": "double_calendar",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        }
+      ]
     },
     {
       "name": "HO_双对角_月",
       "symbol": "HO",
       "kind": "double_diagonal",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        }
+      ]
     },
     {
       "name": "HO_卖跨式对冲_月",
@@ -1047,7 +3882,29 @@
       "kind": "straddle",
       "hold_months": 1,
       "position": "short",
-      "hedge_delta": true
+      "hedge_delta": true,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "atm",
+          "offset": 0,
+          "side": -1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "atm",
+          "offset": 0,
+          "side": -1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_卖宽跨式对冲_月",
@@ -1055,70 +3912,404 @@
       "kind": "strangle",
       "hold_months": 1,
       "position": "short",
-      "hedge_delta": true
+      "hedge_delta": true,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_铁鹰对冲_月",
       "symbol": "HO",
       "kind": "iron_condor",
       "hold_months": 1,
-      "hedge_delta": true
+      "hedge_delta": true,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "HO_转换期货_月",
       "symbol": "HO",
       "kind": "conversion",
       "hold_months": 1,
-      "use_futures": true
+      "use_futures": true,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": 1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "margin_policy": "deterministic"
     },
     {
       "name": "HO_反转换期货_月",
       "symbol": "HO",
       "kind": "reversal",
       "hold_months": 1,
-      "use_futures": true
+      "use_futures": true,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": -1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "margin_policy": "deterministic"
     },
     {
       "name": "IO_破翼蝶式_月",
       "symbol": "IO",
       "kind": "broken_wing_butterfly",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": -2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_买入Guts_月",
       "symbol": "IO",
       "kind": "long_guts",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": 1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": -1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_卖出Guts_月",
       "symbol": "IO",
       "kind": "short_guts",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_认购比率_月",
       "symbol": "IO",
       "kind": "call_ratio",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 3,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_认沽反向比率_月",
       "symbol": "IO",
       "kind": "put_backspread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": 1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_双日历_月",
       "symbol": "IO",
       "kind": "double_calendar",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        }
+      ]
     },
     {
       "name": "IO_双对角_月",
       "symbol": "IO",
       "kind": "double_diagonal",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        }
+      ]
     },
     {
       "name": "IO_卖跨式对冲_月",
@@ -1126,7 +4317,29 @@
       "kind": "straddle",
       "hold_months": 1,
       "position": "short",
-      "hedge_delta": true
+      "hedge_delta": true,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "atm",
+          "offset": 0,
+          "side": -1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "atm",
+          "offset": 0,
+          "side": -1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_卖宽跨式对冲_月",
@@ -1134,70 +4347,404 @@
       "kind": "strangle",
       "hold_months": 1,
       "position": "short",
-      "hedge_delta": true
+      "hedge_delta": true,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_铁鹰对冲_月",
       "symbol": "IO",
       "kind": "iron_condor",
       "hold_months": 1,
-      "hedge_delta": true
+      "hedge_delta": true,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "IO_转换期货_月",
       "symbol": "IO",
       "kind": "conversion",
       "hold_months": 1,
-      "use_futures": true
+      "use_futures": true,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": 1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "margin_policy": "deterministic"
     },
     {
       "name": "IO_反转换期货_月",
       "symbol": "IO",
       "kind": "reversal",
       "hold_months": 1,
-      "use_futures": true
+      "use_futures": true,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": -1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "margin_policy": "deterministic"
     },
     {
       "name": "MO_破翼蝶式_月",
       "symbol": "MO",
       "kind": "broken_wing_butterfly",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": -2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_买入Guts_月",
       "symbol": "MO",
       "kind": "long_guts",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": 1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": -1,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_卖出Guts_月",
       "symbol": "MO",
       "kind": "short_guts",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_认购比率_月",
       "symbol": "MO",
       "kind": "call_ratio",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 3,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_认沽反向比率_月",
       "symbol": "MO",
       "kind": "put_backspread",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": 1,
+          "qty": 2,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_双日历_月",
       "symbol": "MO",
       "kind": "double_calendar",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        }
+      ]
     },
     {
       "name": "MO_双对角_月",
       "symbol": "MO",
       "kind": "double_diagonal",
-      "hold_months": 1
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        },
+        {
+          "cp": "P",
+          "offset": -1,
+          "month": "far",
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1
+        }
+      ]
     },
     {
       "name": "MO_卖跨式对冲_月",
@@ -1205,7 +4752,29 @@
       "kind": "straddle",
       "hold_months": 1,
       "position": "short",
-      "hedge_delta": true
+      "hedge_delta": true,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "atm",
+          "offset": 0,
+          "side": -1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "atm",
+          "offset": 0,
+          "side": -1,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_卖宽跨式对冲_月",
@@ -1213,28 +4782,158 @@
       "kind": "strangle",
       "hold_months": 1,
       "position": "short",
-      "hedge_delta": true
+      "hedge_delta": true,
+      "legs": [
+        {
+          "cp": "C",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "otm",
+          "tier": 1,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_铁鹰对冲_月",
       "symbol": "MO",
       "kind": "iron_condor",
       "hold_months": 1,
-      "hedge_delta": true
+      "hedge_delta": true,
+      "legs": [
+        {
+          "cp": "P",
+          "offset": -1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": -2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 1,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 2,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ]
     },
     {
       "name": "MO_转换期货_月",
       "symbol": "MO",
       "kind": "conversion",
       "hold_months": 1,
-      "use_futures": true
+      "use_futures": true,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": 1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "margin_policy": "deterministic"
     },
     {
       "name": "MO_反转换期货_月",
       "symbol": "MO",
       "kind": "reversal",
       "hold_months": 1,
-      "use_futures": true
+      "use_futures": true,
+      "legs": [
+        {
+          "cp": "IDX",
+          "side": -1,
+          "ref": "atm",
+          "offset": 0,
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "P",
+          "offset": 0,
+          "side": -1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        },
+        {
+          "cp": "C",
+          "offset": 0,
+          "side": 1,
+          "ref": "atm",
+          "moneyness": "atm",
+          "tier": 1,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "margin_policy": "deterministic"
     }
   ],
   "option_multipliers": {

@@ -167,13 +167,17 @@ data/raw/                   # canonical 原始行情 CSV（脚本抓取，可重
 scripts/
   fetch_raw_data.py         # 从新浪/Eastmoney 重建 data/raw/
   run_backtest.py           # 一键回测
+  migrate_config.py         # 把旧 kind 配置升级为声明式 legs
 src/bigoption/              # v2 引擎（纯标准库，无第三方依赖）
+                            #   dsl.py：声明式策略腿模板与解释器
+                            #   study.py：walk-forward 样本外实验框架
                             #   vol.py：Black-76 / IV / Delta
 reports_v2/                 # v2 结论：summary.csv / overview.md / 各策略明细
                             #   calibration.md：套利校准
                             #   regimes.md：IV 分位分组
                             #   basis.md：股指期货基差
                             #   stability.md：前后半样本稳定性
+reports_v2_study/           # walk-forward 样本外检验（自动生成结论）
 legacy/                     # v1 全部脚本、报告、中间数据（只读存档）
 docs/                       # 方法论、数据源、审查报告
 ```
@@ -196,7 +200,10 @@ PYTHONPATH=src python3 -m bigoption backtest --index-carry 0.05 --output /tmp/ca
 # 5) 数据审计
 PYTHONPATH=src python3 -m bigoption audit
 
-# 6) 单元测试
+# 6) Walk-forward 样本外检验（只用训练窗挑策略，测试窗不参与选择）
+PYTHONPATH=src python3 -m bigoption study --output reports_v2_study
+
+# 7) 单元测试
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
@@ -211,3 +218,16 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 - 未建模强平、盘中触发、流动性冲击与动态买卖价差。
 - 深度实值合约在新浪数据中有缺日，引擎用前一日价格盯市并标记 `stale_fill_cycles`。
 - 3 个 IO 深度合约新浪无历史数据，相关周期被跳过并输出警告。
+
+
+## 八、Walk-forward 样本外检验（P0）
+
+v2 用前后半切分、IV 分位等方式披露了选择偏差，但仍是在全样本里挑最优。现在增加了一条**实验流水线**：把样本切成不重叠的训练/测试窗，只用训练窗的指标（默认 `return_mdd_ratio`）筛选策略，测试窗完全不参与选择，再统计样本外表现。生成结果在 `reports_v2_study/`，其中 `study.md` 的结论段由数据自动生成。
+
+本次默认参数（12 个月训练窗、12 个月测试窗、扩展式窗口、每期选 5 个）的结论：
+
+> 在 2 个不重叠的测试窗中，样本内选出的策略共有 10 次样本外观测，其中 5 次（50%）仍为正收益，样本外收益中位数 −20,448 元。样本外/样本内收益比中位数 −0.14，样本外收益明显衰减。
+
+值得注意的是：第一个训练窗入选的是买方跨式/Guts（样本内收益/回撤比 1.7~1.8），在测试窗全部转为亏损；第二个训练窗入选的卖 Put 类与反向转换则多数仍为正。这正说明"按样本内收益/回撤挑最优"极不稳定，不能作为策略选定依据。
+
+配置层面，策略形态已改为**声明式 DSL**：`config/strategies.json` 中每个策略直接列出 `legs`（合约、相对行权价档位、方向、张数、近/远月），引擎只做解释执行，不再按 `kind` 写死分支。新增策略=加配置，无需改代码；旧配置可用 `scripts/migrate_config.py` 一键升级。详见 [`docs/study.md`](docs/study.md) 与 [`docs/methodology.md`](docs/methodology.md)。

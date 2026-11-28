@@ -127,3 +127,23 @@
 | 缺价回退 | 对称行权价，不分实虚 | 只用前一日价格，并标记；缺合约则跳过该期 |
 | 方向符号 | 注释与实现相反 | 统一 side：买 +1、卖 −1 |
 | 策略选择 | 59 个里挑最优 | 162 个预设策略（HO/IO/MO 各 54 个） + 前后半样本 / IV 分位 / 期货基差检验 |
+
+## 策略 DSL（v2.1）
+
+策略形态不再写死在引擎里。`config/strategies.json` 中每个策略用 `legs` 声明构成，引擎只解释执行；`kind` 退化为分组标签。
+
+| 字段 | 含义 |
+| --- | --- |
+| `cp` | `C` / `P` / `IDX` |
+| `ref` | `spot`（按标的价格选实虚档）/ `atm`（相对 ATM 网格，默认） |
+| `moneyness` / `tier` | `ref=spot` 时的实虚与第几档 |
+| `offset` | `ref=atm` 时相对 ATM 的行权价档数 |
+| `side` | +1 买方 / −1 卖方 |
+| `qty` | 张数 |
+| `month` | `near` 当期 / `far` 次月 |
+
+组合内的档位仍一律相对 ATM，避免零宽度价差。旧配置只写 `kind` 时由 `src/bigoption/dsl.py` 的数据模板渲染出等价 `legs`，因此历史单元测试与结果保持不变（162 个策略全量回测的 `summary.csv` 与迁移前逐行一致）。
+
+## Walk-forward 样本外检验（v2.1）
+
+`bigoption study` 把样本切成不重叠的训练/测试窗：训练窗跑全部候选策略并按目标指标（默认 `return_mdd_ratio`）选 top N，测试窗只跑入选策略。测试窗数据不参与选择，从而直接检验"全样本挑最优"的选择偏差。输出 `folds.csv`、`oos_summary.csv`、`oos_equity.csv`、`study.json` 和含自动结论文案的 `study.md`。参数与解读见 [`study.md`](study.md)。

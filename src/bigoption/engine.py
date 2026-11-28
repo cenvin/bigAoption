@@ -8,6 +8,7 @@ import math
 
 from . import data as D
 from . import vol
+from .dsl import DETERMINISTIC_KINDS, resolve_legs
 from .model import (Leg, add_months, contract_code, contract_month, expiry_date,
                     intrinsic, next_trading_day, select_strike, strike_grid,
                     ym_key)
@@ -28,6 +29,8 @@ class Settings:
     short_margin_rate: float
     settle_price_mode: str
     mark_price_field: str
+    start_ym: str | None = None   # 可选：覆盖 start_year 的 11 月起点，格式 YYYYMM
+    end_ym: str | None = None     # 可选：覆盖 end_year 的 11 月终点，格式 YYYYMM
     strategies: list[dict] = field(default_factory=list)
     option_multipliers: dict[str, float] | None = None
     risk_free_rate: float = 0.02
@@ -94,179 +97,39 @@ def _index_settle(index_bar: dict, mode: str) -> float:
 
 def _build_legs(spec: dict, product: str, spot: float, ym: str,
                 year: int, month: int, tdays: list[date]) -> tuple[list[Leg], date]:
-    kind = spec["kind"]
-    side = 1 if spec.get("position", "short") == "long" else -1
+    """按声明式 legs 构建腿。策略形态来自 dsl.resolve_legs，引擎不认识策略名。"""
     expiry = expiry_date(year, month, tdays)
-
-    def opt(cp: str, k: Optional[float], s: Optional[int] = None, qty: int = 1,
-            target: Optional[tuple[int, int]] = None) -> Optional[Leg]:
-        if k is None:
-            return None
-        yy, mm = target or (year, month)
-        return Leg(contract_code(product, yy, mm, cp, k), cp, float(k),
-                   expiry_date(yy, mm, tdays), side if s is None else s, qty)
-
-    def pick(cp: str, moneyness: str, tier: int = 1) -> Optional[float]:
-        return select_strike(product, spot, cp, moneyness, tier)
-
-    def legs(*items: Optional[Leg]) -> list[Leg]:
-        return [x for x in items if x is not None]
-
-    # 组合内的档位一律相对 ATM，避免"ATM 恰好是最接近的虚值档"时出现零宽度
     grid = strike_grid(product)
     atm_strike = select_strike(product, spot, "C", "atm")
     ai = grid.index(atm_strike) if atm_strike in grid else None
 
-    def K(step: int) -> Optional[float]:
+    def k_at(step: int) -> float | None:
         if ai is None:
             return None
         j = ai + step
         return grid[j] if 0 <= j < len(grid) else None
 
-    if kind == "single":
-        return legs(opt(spec["cp"], pick(spec["cp"], spec["moneyness"], int(spec["tier"])))), expiry
-
-    if kind == "straddle":
-        k = pick("C", "atm")
-        return legs(opt("C", k), opt("P", k)), expiry
-
-    if kind == "strangle":
-        return legs(opt("C", pick("C", "otm", 1)), opt("P", pick("P", "otm", 1))), expiry
-
-    if kind == "covered_call":
-        idx = Leg(f"{product}-IDX", "IDX", 0.0, None, 1)
-        return legs(idx, opt("C", pick("C", "otm", 1), s=-1)), expiry
-
-    if kind == "calendar":
-        far = add_months(year, month, 1)
-        k = pick("C", "atm")
-        return legs(opt("C", k, s=-1), opt("C", k, s=1, target=far)), expiry
-
-    if kind == "bull_call_spread":
-        return legs(opt("C", K(0), s=1), opt("C", K(1), s=-1)), expiry
-
-    if kind == "bear_put_spread":
-        return legs(opt("P", K(0), s=1), opt("P", K(-1), s=-1)), expiry
-
-    if kind == "bull_put_spread":
-        return legs(opt("P", K(-1), s=-1), opt("P", K(-2), s=1)), expiry
-
-    if kind == "bear_call_spread":
-        return legs(opt("C", K(1), s=-1), opt("C", K(2), s=1)), expiry
-
-    if kind == "long_call_butterfly":
-        return legs(opt("C", K(-1), s=1),
-                    opt("C", K(0), s=-1, qty=2),
-                    opt("C", K(1), s=1)), expiry
-
-    if kind == "short_call_butterfly":
-        return legs(opt("C", K(-1), s=-1),
-                    opt("C", K(0), s=1, qty=2),
-                    opt("C", K(1), s=-1)), expiry
-
-    if kind == "iron_condor":
-        return legs(opt("P", K(-1), s=-1),
-                    opt("P", K(-2), s=1),
-                    opt("C", K(1), s=-1),
-                    opt("C", K(2), s=1)), expiry
-
-    if kind == "iron_butterfly":
-        return legs(opt("P", K(0), s=-1),
-                    opt("P", K(-1), s=1),
-                    opt("C", K(0), s=-1),
-                    opt("C", K(1), s=1)), expiry
-
-    if kind == "protective_put":
-        idx = Leg(f"{product}-IDX", "IDX", 0.0, None, 1)
-        return legs(idx, opt("P", K(-1), s=1)), expiry
-
-    if kind == "synthetic_long":
-        return legs(opt("C", K(0), s=1), opt("P", K(0), s=-1)), expiry
-
-    if kind == "ratio_spread":
-        return legs(opt("P", K(-1), s=-1, qty=2),
-                    opt("P", K(-3), s=1)), expiry
-
-    if kind == "backspread":
-        return legs(opt("C", K(0), s=-1),
-                    opt("C", K(1), s=1, qty=2)), expiry
-
-    if kind == "diagonal_spread":
-        far = add_months(year, month, 1)
-        return legs(opt("C", K(0), s=-1),
-                    opt("C", K(1), s=1, target=far)), expiry
-
-    if kind == "collar":
-        # 领口：多头指数 + 买虚1 Put 保护 + 卖虚1 Call 融资
-        idx = Leg(f"{product}-IDX", "IDX", 0.0, None, 1)
-        return legs(idx,
-                    opt("P", K(-1), s=1),
-                    opt("C", K(1), s=-1)), expiry
-
-    if kind == "box_spread":
-        # 箱体：牛市认购价差 + 熊市认沽价差，到期支付恒为 (K2-K1)
-        k1, k2 = K(0), K(1)
-        if k1 is None or k2 is None or k2 <= k1:
-            return [], expiry
-        return legs(opt("C", k1, s=1), opt("C", k2, s=-1),
-                    opt("P", k2, s=1), opt("P", k1, s=-1)), expiry
-
-    if kind == "conversion":
-        # 转换：多指数 + 买 Put + 卖 Call（同一行权价），理论利润 0
-        k = K(0)
-        idx = Leg(f"{product}-IDX", "IDX", 0.0, None, 1)
-        return legs(idx, opt("P", k, s=1), opt("C", k, s=-1)), expiry
-
-    if kind == "reversal":
-        # 反转换：空指数 + 卖 Put + 买 Call（同一行权价），理论利润 0
-        k = K(0)
-        idx = Leg(f"{product}-IDX", "IDX", 0.0, None, -1)
-        return legs(idx, opt("P", k, s=-1), opt("C", k, s=1)), expiry
-
-    if kind == "jelly_roll":
-        # Jelly Roll：同价近月/次月 合成多空对调，衡量展期成本
-        far = add_months(year, month, 1)
-        k = K(0)
-        return legs(opt("C", k, s=-1),
-                    opt("P", k, s=1),
-                    opt("C", k, s=1, target=far),
-                    opt("P", k, s=-1, target=far)), expiry
-
-    if kind == "broken_wing_butterfly":
-        # 破翼蝶式：买 实2 Call + 卖 2×ATM Call + 买 虚1 Call
-        return legs(opt("C", K(-2), s=1),
-                    opt("C", K(0), s=-1, qty=2),
-                    opt("C", K(1), s=1)), expiry
-
-    if kind == "long_guts":
-        # 买入 Guts：买 实1 Put + 买 实1 Call（均实值）
-        return legs(opt("P", K(1), s=1), opt("C", K(-1), s=1)), expiry
-
-    if kind == "short_guts":
-        return legs(opt("P", K(1), s=-1), opt("C", K(-1), s=-1)), expiry
-
-    if kind == "call_ratio":
-        return legs(opt("C", K(1), s=-1, qty=2),
-                    opt("C", K(3), s=1)), expiry
-
-    if kind == "put_backspread":
-        return legs(opt("P", K(0), s=-1),
-                    opt("P", K(-1), s=1, qty=2)), expiry
-
-    if kind == "double_calendar":
-        far = add_months(year, month, 1)
-        return legs(opt("C", K(0), s=-1), opt("P", K(0), s=-1),
-                    opt("C", K(0), s=1, target=far),
-                    opt("P", K(0), s=1, target=far)), expiry
-
-    if kind == "double_diagonal":
-        far = add_months(year, month, 1)
-        return legs(opt("C", K(0), s=-1), opt("P", K(0), s=-1),
-                    opt("C", K(1), s=1, target=far),
-                    opt("P", K(-1), s=1, target=far)), expiry
-
-    raise ValueError(f"未知策略类型 {kind}")
-
+    legs: list[Leg] = []
+    for desc in resolve_legs(spec):
+        cp = desc["cp"]
+        if cp == "IDX":
+            legs.append(Leg(f"{product}-IDX", "IDX", 0.0, None,
+                            int(desc["side"]), int(desc["qty"])))
+            continue
+        if desc.get("ref") == "spot":
+            strike = select_strike(product, spot, cp,
+                                   desc.get("moneyness", "atm"),
+                                   int(desc.get("tier", 1)))
+        else:
+            strike = k_at(int(desc.get("offset", 0)))
+        if strike is None:
+            continue
+        yy, mm = (add_months(year, month, 1)
+                  if desc.get("month") == "far" else (year, month))
+        legs.append(Leg(contract_code(product, yy, mm, cp, strike),
+                        cp, float(strike), expiry_date(yy, mm, tdays),
+                        int(desc["side"]), int(desc.get("qty", 1))))
+    return legs, expiry
 
 class Backtest:
     def __init__(self, settings: Settings, index: dict, options: dict,
@@ -319,7 +182,7 @@ class Backtest:
         return total
 
     def _margin(self, legs: list[Leg], fills: dict[str, float], spot: float,
-                mult: float, close_expiry: date, kind: str) -> float:
+                mult: float, close_expiry: date, spec: dict) -> float:
         """保证金占用（研究口径，非交易所精确值）。
 
         - 套利类（箱体/转换/反转换）：占用取到期最大亏损，确定支付组合接近 0。
@@ -328,6 +191,9 @@ class Backtest:
         """
         s = self.s
         base = spot * mult * s.short_margin_rate
+        kind = spec.get("kind", "")
+        policy = spec.get("margin_policy") or (
+            "deterministic" if kind in DETERMINISTIC_KINDS else "exchange")
 
         def pnl_at(st: float) -> float:
             total = 0.0
@@ -342,7 +208,7 @@ class Backtest:
 
         grid = [spot * i / 100.0 for i in range(0, 201)]
         max_loss = max(0.0, -min(pnl_at(st) for st in grid))
-        if kind in ARBITRAGE_KINDS or kind == "box_spread":
+        if policy == "deterministic":
             return max_loss
 
         holds_index = any(l.cp == "IDX" for l in legs)
@@ -397,25 +263,28 @@ class Backtest:
         product = spec["symbol"]
         mult = s.multiplier_for(product)
         index_bars = self.index[product]
-        tdays = sorted(d for d in index_bars if s.start_year - 1 <= d.year <= s.end_year)
+        start_ym = s.start_ym or f"{s.start_year}11"
+        end_ym = s.end_ym or f"{s.end_year}11"
+        lo_year, hi_year = int(start_ym[:4]), int(end_ym[:4])
+        tdays = sorted(d for d in index_bars if lo_year - 1 <= d.year <= hi_year)
         hold = int(spec.get("hold_months", 1))
 
         expiries = {}
-        for y in range(s.start_year - 1, s.end_year + 2):
+        for y in range(lo_year - 1, hi_year + 2):
             for m in range(1, 13):
                 expiries[ym_key(y, m)] = expiry_date(y, m, tdays)
 
         cycles: list[Cycle] = []
         equity: list[tuple[date, float]] = []
         realized = 0.0
-        y, m = s.start_year, 11
+        y, m = int(start_ym[:4]), int(start_ym[4:])
         while True:
             prev_ym = ym_key(y, m)
             od = next_trading_day(expiries[prev_ym], tdays)
             ty, tm = add_months(y, m, hold)
             targ = ym_key(ty, tm)
             expiry = expiries[targ]
-            if od is None or expiry > date(s.end_year, 11, 30):
+            if od is None or targ > end_ym:
                 break
 
             spot = float(index_bars[od]["close"])
@@ -473,8 +342,7 @@ class Backtest:
                 continue
 
             fills = {leg.code: px for leg, _, px in entries}
-            margin = self._margin(legs, fills, spot, mult, close_expiry,
-                                  spec["kind"])
+            margin = self._margin(legs, fills, spot, mult, close_expiry, spec)
 
             # 开仓时的波动率/Delta 快照（用于 IV 分位与风险敞口分析）
             atm_iv = self._atm_ivs(product).get(od)
