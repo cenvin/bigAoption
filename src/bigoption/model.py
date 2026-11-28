@@ -14,6 +14,7 @@ class Leg:
     strike: float
     expiry: Optional[date]
     side: int         # +1=买方(long)，-1=卖方(short)
+    qty: int = 1      # 张数
 
 
 def third_friday(year: int, month: int) -> date:

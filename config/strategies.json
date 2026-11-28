@@ -38,6 +38,21 @@
     {"name": "HO_跨式_多_月", "symbol": "HO", "kind": "straddle", "position": "long", "hold_months": 1},
     {"name": "HO_宽跨式_空_月", "symbol": "HO", "kind": "strangle", "position": "short", "hold_months": 1},
     {"name": "HO_备兑开仓_月", "symbol": "HO", "kind": "covered_call", "hold_months": 1},
-    {"name": "HO_日历价差_月", "symbol": "HO", "kind": "calendar", "hold_months": 1}
+    {"name": "HO_日历价差_月", "symbol": "HO", "kind": "calendar", "hold_months": 1},
+    {"name": "HO_跨式_空_月", "symbol": "HO", "kind": "straddle", "position": "short", "hold_months": 1},
+    {"name": "HO_宽跨式_多_月", "symbol": "HO", "kind": "strangle", "position": "long", "hold_months": 1},
+    {"name": "HO_牛市认购价差_月", "symbol": "HO", "kind": "bull_call_spread", "hold_months": 1},
+    {"name": "HO_熊市认沽价差_月", "symbol": "HO", "kind": "bear_put_spread", "hold_months": 1},
+    {"name": "HO_牛市认沽价差_月", "symbol": "HO", "kind": "bull_put_spread", "hold_months": 1},
+    {"name": "HO_熊市认购价差_月", "symbol": "HO", "kind": "bear_call_spread", "hold_months": 1},
+    {"name": "HO_认购蝶式_多_月", "symbol": "HO", "kind": "long_call_butterfly", "hold_months": 1},
+    {"name": "HO_认购蝶式_空_月", "symbol": "HO", "kind": "short_call_butterfly", "hold_months": 1},
+    {"name": "HO_铁鹰_月", "symbol": "HO", "kind": "iron_condor", "hold_months": 1},
+    {"name": "HO_铁蝶_月", "symbol": "HO", "kind": "iron_butterfly", "hold_months": 1},
+    {"name": "HO_保护性认沽_月", "symbol": "HO", "kind": "protective_put", "hold_months": 1},
+    {"name": "HO_合成多头_月", "symbol": "HO", "kind": "synthetic_long", "hold_months": 1},
+    {"name": "HO_比率价差_月", "symbol": "HO", "kind": "ratio_spread", "hold_months": 1},
+    {"name": "HO_反向比率_月", "symbol": "HO", "kind": "backspread", "hold_months": 1},
+    {"name": "HO_对角价差_月", "symbol": "HO", "kind": "diagonal_spread", "hold_months": 1}
   ]
 }

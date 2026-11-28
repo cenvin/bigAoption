@@ -72,35 +72,92 @@ def _build_legs(spec: dict, product: str, spot: float, ym: str,
     side = 1 if spec.get("position", "short") == "long" else -1
     expiry = expiry_date(year, month, tdays)
 
-    def opt(cp: str, k: float, exp: Optional[date] = None, s: int = side) -> Leg:
-        code = contract_code(product, year, month, cp, k)
-        return Leg(code, cp, float(k), exp or expiry, s)
+    def opt(cp: str, k: Optional[float], s: Optional[int] = None, qty: int = 1,
+            target: Optional[tuple[int, int]] = None) -> Optional[Leg]:
+        if k is None:
+            return None
+        yy, mm = target or (year, month)
+        return Leg(contract_code(product, yy, mm, cp, k), cp, float(k),
+                   expiry_date(yy, mm, tdays), side if s is None else s, qty)
+
+    def pick(cp: str, moneyness: str, tier: int = 1) -> Optional[float]:
+        return select_strike(product, spot, cp, moneyness, tier)
+
+    def legs(*items: Optional[Leg]) -> list[Leg]:
+        return [x for x in items if x is not None]
 
     if kind == "single":
-        k = select_strike(product, spot, spec["cp"], spec["moneyness"], int(spec["tier"]))
-        return ([opt(spec["cp"], k)] if k else []), expiry
+        return legs(opt(spec["cp"], pick(spec["cp"], spec["moneyness"], int(spec["tier"])))), expiry
 
     if kind == "straddle":
-        k = select_strike(product, spot, "C", "atm")
-        return [opt("C", k), opt("P", k)], expiry
+        k = pick("C", "atm")
+        return legs(opt("C", k), opt("P", k)), expiry
 
     if kind == "strangle":
-        kc = select_strike(product, spot, "C", "otm", 1)
-        kp = select_strike(product, spot, "P", "otm", 1)
-        return [x for x in (opt("C", kc), opt("P", kp)) if x], expiry
+        return legs(opt("C", pick("C", "otm", 1)), opt("P", pick("P", "otm", 1))), expiry
 
     if kind == "covered_call":
-        k = select_strike(product, spot, "C", "otm", 1)
         idx = Leg(f"{product}-IDX", "IDX", 0.0, None, 1)
-        return ([idx, opt("C", k, s=-1)] if k else []), expiry
+        return legs(idx, opt("C", pick("C", "otm", 1), s=-1)), expiry
 
     if kind == "calendar":
-        fy, fm = add_months(year, month, 1)
-        far_exp = expiry_date(fy, fm, tdays)
-        k = select_strike(product, spot, "C", "atm")
-        near = opt("C", k, expiry, -1)
-        far = Leg(contract_code(product, fy, fm, "C", k), "C", float(k), far_exp, 1)
-        return [near, far], expiry
+        far = add_months(year, month, 1)
+        k = pick("C", "atm")
+        return legs(opt("C", k, s=-1), opt("C", k, s=1, target=far)), expiry
+
+    if kind == "bull_call_spread":
+        return legs(opt("C", pick("C", "atm"), s=1), opt("C", pick("C", "otm", 1), s=-1)), expiry
+
+    if kind == "bear_put_spread":
+        return legs(opt("P", pick("P", "atm"), s=1), opt("P", pick("P", "otm", 1), s=-1)), expiry
+
+    if kind == "bull_put_spread":
+        return legs(opt("P", pick("P", "otm", 1), s=-1), opt("P", pick("P", "otm", 2), s=1)), expiry
+
+    if kind == "bear_call_spread":
+        return legs(opt("C", pick("C", "otm", 1), s=-1), opt("C", pick("C", "otm", 2), s=1)), expiry
+
+    if kind == "long_call_butterfly":
+        return legs(opt("C", pick("C", "itm", 1), s=1),
+                    opt("C", pick("C", "atm"), s=-1, qty=2),
+                    opt("C", pick("C", "otm", 1), s=1)), expiry
+
+    if kind == "short_call_butterfly":
+        return legs(opt("C", pick("C", "itm", 1), s=-1),
+                    opt("C", pick("C", "atm"), s=1, qty=2),
+                    opt("C", pick("C", "otm", 1), s=-1)), expiry
+
+    if kind == "iron_condor":
+        return legs(opt("P", pick("P", "otm", 1), s=-1),
+                    opt("P", pick("P", "otm", 2), s=1),
+                    opt("C", pick("C", "otm", 1), s=-1),
+                    opt("C", pick("C", "otm", 2), s=1)), expiry
+
+    if kind == "iron_butterfly":
+        return legs(opt("P", pick("P", "atm"), s=-1),
+                    opt("P", pick("P", "otm", 1), s=1),
+                    opt("C", pick("C", "atm"), s=-1),
+                    opt("C", pick("C", "otm", 1), s=1)), expiry
+
+    if kind == "protective_put":
+        idx = Leg(f"{product}-IDX", "IDX", 0.0, None, 1)
+        return legs(idx, opt("P", pick("P", "otm", 1), s=1)), expiry
+
+    if kind == "synthetic_long":
+        return legs(opt("C", pick("C", "atm"), s=1), opt("P", pick("P", "atm"), s=-1)), expiry
+
+    if kind == "ratio_spread":
+        return legs(opt("P", pick("P", "otm", 1), s=-1, qty=2),
+                    opt("P", pick("P", "otm", 3), s=1)), expiry
+
+    if kind == "backspread":
+        return legs(opt("C", pick("C", "atm"), s=-1),
+                    opt("C", pick("C", "otm", 1), s=1, qty=2)), expiry
+
+    if kind == "diagonal_spread":
+        far = add_months(year, month, 1)
+        return legs(opt("C", pick("C", "atm"), s=-1),
+                    opt("C", pick("C", "otm", 1), s=1, target=far)), expiry
 
     raise ValueError(f"未知策略类型 {kind}")
 
@@ -174,7 +231,7 @@ class Backtest:
                 continue
 
             # 开仓费用
-            realized -= s.fee_per_contract_per_side * len(legs)
+            realized -= s.fee_per_contract_per_side * sum(leg.qty for leg in legs)
 
             # 逐日盯市
             mark_dates = [d for d in tdays if od <= d <= close_expiry]
@@ -187,7 +244,7 @@ class Backtest:
                         mark_series = self.options[(product, leg.code)]
                         mark, _ = D.price_on(mark_series, d, s.mark_price_field)
                         mark = mark if mark is not None else entry_price
-                    fl += (mark - entry_price) * s.option_multiplier * leg.side
+                    fl += (mark - entry_price) * s.option_multiplier * leg.side * leg.qty
                 eq = realized + fl
                 if equity and equity[-1][0] == d:
                     equity[-1] = (d, eq)
@@ -209,11 +266,12 @@ class Backtest:
                     raw = raw if raw is not None else entry_price
                     slip = s.slippage_points_per_side
                     exit_price = raw - slip * leg.side
-                pnl = (exit_price - entry_price) * s.option_multiplier * leg.side
+                pnl = (exit_price - entry_price) * s.option_multiplier * leg.side * leg.qty
                 realized += pnl
                 net_this += pnl
-                realized -= s.fee_per_contract_per_side
-                net_this -= s.fee_per_contract_per_side
+                exit_fee = s.fee_per_contract_per_side * leg.qty
+                realized -= exit_fee
+                net_this -= exit_fee
 
             if equity and equity[-1][0] == close_expiry:
                 equity[-1] = (close_expiry, realized)

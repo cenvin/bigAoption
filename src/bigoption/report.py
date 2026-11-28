@@ -31,7 +31,7 @@ def write_result(result: Result, out_dir: Path) -> None:
     _write_csv(out_dir / "cycles.csv",
                ["ym", "open_date", "expiry", "spot", "legs", "net", "entry_volume", "stale_fill"],
                [[c.ym, c.open_date.isoformat(), c.expiry.isoformat(), round(c.spot, 2),
-                 " & ".join(f"{l.code}:{'L' if l.side > 0 else 'S'}" for l in c.legs),
+                 " & ".join(f"{l.code}:{'L' if l.side > 0 else 'S'}x{l.qty}" for l in c.legs),
                  round(c.net, 2), c.entry_volume, c.stale_fill] for c in result.cycles])
     lines = [
         f"# {result.name}", "",

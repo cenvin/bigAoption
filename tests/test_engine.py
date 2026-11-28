@@ -60,6 +60,16 @@ class TestEngine(unittest.TestCase):
         self.assertEqual(len(result.cycles), 36)
         self.assertAlmostEqual(result.metrics["total"], 67208, delta=1)
 
+    def test_multi_leg_cost_scales_with_qty(self):
+        from bigoption import data as D
+        index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")
+        options = D.load_option_daily(ROOT / "data/raw/option_daily.csv")
+        spec = {"name": "HO_比率价差_月", "symbol": "HO", "kind": "ratio_spread",
+                "hold_months": 1}
+        gross = Backtest(self.settings.with_zero_cost(), index, options).run(spec)
+        net = Backtest(self.settings, index, options).run(spec)
+        self.assertAlmostEqual(gross.metrics["total"] - net.metrics["total"], 24840, delta=1)
+
     def test_costs_are_positive_drag(self):
         from bigoption import data as D
         index = D.load_index_daily(ROOT / "data/raw/index_daily.csv")
