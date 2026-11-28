@@ -6,9 +6,131 @@
     "min_total": null,
     "max_stale": null,
     "max_low_liquidity": null,
+    "max_skip_rate": null,
+    "fdr_alpha": null,
     "n_strategies": 162,
     "fee": 15.0,
     "slippage": 2.0
+  },
+  "stats": {
+    "n": 10,
+    "positive": 5,
+    "binom_p": 1.0,
+    "label": "不显著",
+    "mean_ci": [
+      -39356.1,
+      4106.6
+    ],
+    "median_ci": [
+      -53561.0,
+      17291.5
+    ],
+    "degradation_ci": [
+      -0.8604967268515215,
+      0.17795074468936445
+    ],
+    "per_strategy": {
+      "IO_跨式_多_月": {
+        "n": 1,
+        "mean": -52156.0,
+        "p": 1.0,
+        "ci": [
+          -52156.0,
+          -52156.0
+        ],
+        "fdr_significant": false
+      },
+      "MO_跨式_多_月": {
+        "n": 1,
+        "mean": -53428.0,
+        "p": 1.0,
+        "ci": [
+          -53428.0,
+          -53428.0
+        ],
+        "fdr_significant": false
+      },
+      "HO_买入Guts_月": {
+        "n": 1,
+        "mean": -58634.0,
+        "p": 1.0,
+        "ci": [
+          -58634.0,
+          -58634.0
+        ],
+        "fdr_significant": false
+      },
+      "HO_宽跨式_多_月": {
+        "n": 1,
+        "mean": -54966.0,
+        "p": 1.0,
+        "ci": [
+          -54966.0,
+          -54966.0
+        ],
+        "fdr_significant": false
+      },
+      "IO_宽跨式_多_月": {
+        "n": 1,
+        "mean": -46579.0,
+        "p": 1.0,
+        "ci": [
+          -46579.0,
+          -46579.0
+        ],
+        "fdr_significant": false
+      },
+      "MO_反转换_月": {
+        "n": 1,
+        "mean": 33382.0,
+        "p": 1.0,
+        "ci": [
+          33382.0,
+          33382.0
+        ],
+        "fdr_significant": false
+      },
+      "IO_实P5_空_月": {
+        "n": 1,
+        "mean": 28900.0,
+        "p": 1.0,
+        "ci": [
+          28900.0,
+          28900.0
+        ],
+        "fdr_significant": false
+      },
+      "HO_实P3_空_季": {
+        "n": 1,
+        "mean": 8817.0,
+        "p": 1.0,
+        "ci": [
+          8817.0,
+          8817.0
+        ],
+        "fdr_significant": false
+      },
+      "HO_实P3_空_月": {
+        "n": 1,
+        "mean": 6396.0,
+        "p": 1.0,
+        "ci": [
+          6396.0,
+          6396.0
+        ],
+        "fdr_significant": false
+      },
+      "HO_实P4_空_月": {
+        "n": 1,
+        "mean": 5683.0,
+        "p": 1.0,
+        "ci": [
+          5683.0,
+          5683.0
+        ],
+        "fdr_significant": false
+      }
+    }
   },
   "folds": [
     {
@@ -74,7 +196,15 @@
           "avg_basis_annualized": null,
           "median_entry_volume": 6564,
           "low_liquidity_cycles": 0,
-          "stale_fill_cycles": 0
+          "stale_fill_cycles": 0,
+          "early_exit_rate": 0.0,
+          "avg_holding_days": 27.5,
+          "skip_rate": 0.0,
+          "var_95": -21184.0,
+          "cvar_95": -21184.0,
+          "tail_loss_share": 1.08,
+          "theoretical_max_loss": 0.0,
+          "max_loss_to_mdd": 0.0
         },
         "MO_跨式_多_月": {
           "total": -53428.0,
@@ -106,7 +236,15 @@
           "avg_basis_annualized": null,
           "median_entry_volume": 13936,
           "low_liquidity_cycles": 0,
-          "stale_fill_cycles": 0
+          "stale_fill_cycles": 0,
+          "early_exit_rate": 0.0,
+          "avg_holding_days": 27.5,
+          "skip_rate": 0.0,
+          "var_95": -25871.0,
+          "cvar_95": -25871.0,
+          "tail_loss_share": 0.31,
+          "theoretical_max_loss": 0.0,
+          "max_loss_to_mdd": 0.0
         },
         "HO_买入Guts_月": {
           "total": -58634.0,
@@ -138,7 +276,15 @@
           "avg_basis_annualized": null,
           "median_entry_volume": 1103,
           "low_liquidity_cycles": 0,
-          "stale_fill_cycles": 0
+          "stale_fill_cycles": 0,
+          "early_exit_rate": 0.0,
+          "avg_holding_days": 27.5,
+          "skip_rate": 0.0,
+          "var_95": -11496.0,
+          "cvar_95": -11496.0,
+          "tail_loss_share": null,
+          "theoretical_max_loss": 0.0,
+          "max_loss_to_mdd": 0.0
         },
         "HO_宽跨式_多_月": {
           "total": -54966.0,
@@ -170,7 +316,15 @@
           "avg_basis_annualized": null,
           "median_entry_volume": 3620,
           "low_liquidity_cycles": 0,
-          "stale_fill_cycles": 0
+          "stale_fill_cycles": 0,
+          "early_exit_rate": 0.0,
+          "avg_holding_days": 27.5,
+          "skip_rate": 0.0,
+          "var_95": -13476.0,
+          "cvar_95": -13476.0,
+          "tail_loss_share": 10.85,
+          "theoretical_max_loss": 0.0,
+          "max_loss_to_mdd": 0.0
         },
         "IO_宽跨式_多_月": {
           "total": -46579.0,
@@ -202,7 +356,15 @@
           "avg_basis_annualized": null,
           "median_entry_volume": 7175,
           "low_liquidity_cycles": 0,
-          "stale_fill_cycles": 0
+          "stale_fill_cycles": 0,
+          "early_exit_rate": 0.0,
+          "avg_holding_days": 27.5,
+          "skip_rate": 0.0,
+          "var_95": -19144.0,
+          "cvar_95": -19144.0,
+          "tail_loss_share": 1.16,
+          "theoretical_max_loss": 0.0,
+          "max_loss_to_mdd": 0.0
         }
       }
     },
@@ -269,7 +431,15 @@
           "avg_basis_annualized": null,
           "median_entry_volume": 15956,
           "low_liquidity_cycles": 0,
-          "stale_fill_cycles": 0
+          "stale_fill_cycles": 0,
+          "early_exit_rate": 0.0,
+          "avg_holding_days": 27.3,
+          "skip_rate": 0.0,
+          "var_95": -565.0,
+          "cvar_95": -565.0,
+          "tail_loss_share": 0.02,
+          "theoretical_max_loss": 4359.0,
+          "max_loss_to_mdd": 0.32
         },
         "IO_实P5_空_月": {
           "total": 28900.0,
@@ -301,7 +471,15 @@
           "avg_basis_annualized": null,
           "median_entry_volume": 77,
           "low_liquidity_cycles": 5,
-          "stale_fill_cycles": 0
+          "stale_fill_cycles": 0,
+          "early_exit_rate": 0.0,
+          "avg_holding_days": 26.8,
+          "skip_rate": 0.1818,
+          "var_95": -33014.0,
+          "cvar_95": -33014.0,
+          "tail_loss_share": 0.42,
+          "theoretical_max_loss": 500000.0,
+          "max_loss_to_mdd": 10.41
         },
         "HO_实P3_空_季": {
           "total": 8817.0,
@@ -333,7 +511,15 @@
           "avg_basis_annualized": null,
           "median_entry_volume": 17,
           "low_liquidity_cycles": 3,
-          "stale_fill_cycles": 0
+          "stale_fill_cycles": 0,
+          "early_exit_rate": 0.0,
+          "avg_holding_days": 88.7,
+          "skip_rate": 0.0,
+          "var_95": -8175.0,
+          "cvar_95": -8175.0,
+          "tail_loss_share": 0.48,
+          "theoretical_max_loss": 320000.0,
+          "max_loss_to_mdd": 10.44
         },
         "HO_实P3_空_月": {
           "total": 6396.0,
@@ -365,7 +551,15 @@
           "avg_basis_annualized": null,
           "median_entry_volume": 206,
           "low_liquidity_cycles": 2,
-          "stale_fill_cycles": 0
+          "stale_fill_cycles": 0,
+          "early_exit_rate": 0.0,
+          "avg_holding_days": 27.3,
+          "skip_rate": 0.0,
+          "var_95": -16789.0,
+          "cvar_95": -16789.0,
+          "tail_loss_share": 0.4,
+          "theoretical_max_loss": 320000.0,
+          "max_loss_to_mdd": 13.82
         },
         "HO_实P4_空_月": {
           "total": 5683.0,
@@ -397,7 +591,15 @@
           "avg_basis_annualized": null,
           "median_entry_volume": 55,
           "low_liquidity_cycles": 7,
-          "stale_fill_cycles": 0
+          "stale_fill_cycles": 0,
+          "early_exit_rate": 0.0,
+          "avg_holding_days": 27.3,
+          "skip_rate": 0.0,
+          "var_95": -17089.0,
+          "cvar_95": -17089.0,
+          "tail_loss_share": 0.4,
+          "theoretical_max_loss": 325000.0,
+          "max_loss_to_mdd": 12.74
         }
       }
     }

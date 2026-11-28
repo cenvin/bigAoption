@@ -7,9 +7,130 @@
     "max_stale": null,
     "max_low_liquidity": null,
     "max_skip_rate": 0.1,
+    "fdr_alpha": null,
     "n_strategies": 162,
     "fee": 15.0,
     "slippage": 2.0
+  },
+  "stats": {
+    "n": 10,
+    "positive": 5,
+    "binom_p": 1.0,
+    "label": "不显著",
+    "mean_ci": [
+      -38719.9,
+      11129.8
+    ],
+    "median_ci": [
+      -53561.0,
+      28900.0
+    ],
+    "degradation_ci": [
+      -0.8604967268515215,
+      0.22386393653552836
+    ],
+    "per_strategy": {
+      "IO_跨式_多_月": {
+        "n": 1,
+        "mean": -52156.0,
+        "p": 1.0,
+        "ci": [
+          -52156.0,
+          -52156.0
+        ],
+        "fdr_significant": false
+      },
+      "MO_跨式_多_月": {
+        "n": 1,
+        "mean": -53428.0,
+        "p": 1.0,
+        "ci": [
+          -53428.0,
+          -53428.0
+        ],
+        "fdr_significant": false
+      },
+      "HO_买入Guts_月": {
+        "n": 1,
+        "mean": -58634.0,
+        "p": 1.0,
+        "ci": [
+          -58634.0,
+          -58634.0
+        ],
+        "fdr_significant": false
+      },
+      "HO_宽跨式_多_月": {
+        "n": 1,
+        "mean": -54966.0,
+        "p": 1.0,
+        "ci": [
+          -54966.0,
+          -54966.0
+        ],
+        "fdr_significant": false
+      },
+      "IO_宽跨式_多_月": {
+        "n": 1,
+        "mean": -46579.0,
+        "p": 1.0,
+        "ci": [
+          -46579.0,
+          -46579.0
+        ],
+        "fdr_significant": false
+      },
+      "MO_反转换_月": {
+        "n": 1,
+        "mean": 33382.0,
+        "p": 1.0,
+        "ci": [
+          33382.0,
+          33382.0
+        ],
+        "fdr_significant": false
+      },
+      "IO_实P5_空_月": {
+        "n": 1,
+        "mean": 28900.0,
+        "p": 1.0,
+        "ci": [
+          28900.0,
+          28900.0
+        ],
+        "fdr_significant": false
+      },
+      "HO_实P3_空_月": {
+        "n": 1,
+        "mean": 6396.0,
+        "p": 1.0,
+        "ci": [
+          6396.0,
+          6396.0
+        ],
+        "fdr_significant": false
+      },
+      "HO_实P4_空_月": {
+        "n": 1,
+        "mean": 5683.0,
+        "p": 1.0,
+        "ci": [
+          5683.0,
+          5683.0
+        ],
+        "fdr_significant": false
+      },
+      "MO_合成多头_月": {
+        "n": 1,
+        "mean": 52544.0,
+        "p": 1.0,
+        "ci": [
+          52544.0,
+          52544.0
+        ],
+        "fdr_significant": false
+      }
+    }
   },
   "folds": [
     {

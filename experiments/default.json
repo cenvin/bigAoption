@@ -1,0 +1,39 @@
+{
+  "name": "default",
+  "data": {
+    "config": "config/strategies.json",
+    "index": "data/raw/index_daily.csv",
+    "options": "data/raw/option_daily.csv",
+    "futures": "data/raw/futures_daily.csv"
+  },
+  "settings": {
+    "cost_model": "flat",
+    "margin_model": "research",
+    "qty_scale": 1.0,
+    "fee": null,
+    "slippage": null,
+    "index_carry": null,
+    "cost_model_params": {}
+  },
+  "backtest": {
+    "output": "reports_v2"
+  },
+  "study": {
+    "output": "reports_v2_study",
+    "start_ym": null,
+    "end_ym": null,
+    "train_months": 12,
+    "test_months": 12,
+    "step_months": null,
+    "mode": "anchored",
+    "max_folds": 6,
+    "objective": "return_mdd_ratio",
+    "top": 5,
+    "min_cycles": 6,
+    "min_total": null,
+    "max_stale": null,
+    "max_low_liquidity": null,
+    "max_skip_rate": null,
+    "fdr_alpha": null
+  }
+}

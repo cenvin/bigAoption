@@ -20,6 +20,7 @@ from typing import Iterable
 
 from .engine import Backtest, Result, Settings
 from .model import add_months
+from . import stats as ST
 
 
 def shift_ym(ym: str, months: int) -> str:
@@ -50,6 +51,7 @@ class FoldResult:
 class StudyResult:
     folds: list[FoldResult]
     params: dict
+    stats: dict = field(default_factory=dict)
 
 
 def build_folds(start_ym: str, end_ym: str, train_months: int = 12,
@@ -106,9 +108,14 @@ def select_strategies(results: Iterable[Result], objective: str = "return_mdd_ra
                       min_total: float | None = None,
                       max_stale: int | None = None,
                       max_low_liquidity: int | None = None,
-                      max_skip_rate: float | None = None) -> list[tuple[str, float]]:
-    """只用训练窗指标选策略，返回 (策略名, 目标值) 降序列表。"""
-    candidates: list[tuple[float, str]] = []
+                      max_skip_rate: float | None = None,
+                      fdr_alpha: float | None = None) -> list[tuple[str, float]]:
+    """只用训练窗指标选策略，返回 (策略名, 目标值) 降序列表。
+
+    设置 ``fdr_alpha`` 时先对逐期盈亏做符号检验并应用 BH-FDR 校正，
+    只保留有统计证据的策略，再按目标值排序。
+    """
+    candidates: list[tuple[Result, float]] = []
     for r in results:
         m = r.metrics
         if m.get("n_cycles", 0) < min_cycles:
@@ -125,9 +132,13 @@ def select_strategies(results: Iterable[Result], objective: str = "return_mdd_ra
         value = m.get(objective)
         if value is None:
             continue
-        candidates.append((float(value), r.name))
-    candidates.sort(key=lambda x: (-x[0], x[1]))
-    return [(name, value) for value, name in candidates[:top]]
+        candidates.append((r, float(value)))
+    if fdr_alpha is not None and candidates:
+        pvals = [ST.sign_test_p(c.net for c in r.cycles) for r, _ in candidates]
+        keep = ST.bh_fdr(pvals, fdr_alpha)
+        candidates = [c for c, k in zip(candidates, keep) if k]
+    candidates.sort(key=lambda x: (-x[1], x[0].name))
+    return [(r.name, value) for r, value in candidates[:top]]
 
 
 def stitch_equity(results: Iterable[Result]) -> list[tuple[date, float]]:
@@ -161,7 +172,8 @@ class Study:
             min_cycles: int = 6, min_total: float | None = None,
             max_stale: int | None = None,
             max_low_liquidity: int | None = None,
-            max_skip_rate: float | None = None) -> StudyResult:
+            max_skip_rate: float | None = None,
+            fdr_alpha: float | None = None) -> StudyResult:
         by_name = {s["name"]: s for s in specs}
         fold_results: list[FoldResult] = []
         for fold in folds:
@@ -170,7 +182,7 @@ class Study:
                 train.values(), objective=objective, top=top,
                 min_cycles=min_cycles, min_total=min_total,
                 max_stale=max_stale, max_low_liquidity=max_low_liquidity,
-                max_skip_rate=max_skip_rate)
+                max_skip_rate=max_skip_rate, fdr_alpha=fdr_alpha)
             test_specs = [by_name[name] for name, _ in chosen]
             test = self._run_window(fold.test_start, fold.test_end, test_specs)
 
@@ -183,17 +195,61 @@ class Study:
             fold_results.append(fr)
         return StudyResult(
             folds=fold_results,
+            stats=_compute_stats(fold_results),
             params={
                 "objective": objective, "top": top, "min_cycles": min_cycles,
                 "min_total": min_total, "max_stale": max_stale,
                 "max_low_liquidity": max_low_liquidity,
                 "max_skip_rate": max_skip_rate,
+                "fdr_alpha": fdr_alpha,
                 "n_strategies": len(specs),
                 "fee": self.settings.fee_per_contract_per_side,
                 "slippage": self.settings.slippage_points_per_side,
             },
         )
 
+
+
+def _compute_stats(folds: list[FoldResult]) -> dict:
+    """汇总样本外表现并做显著性检验。"""
+    oos: list[float] = []
+    degradation: list[float] = []
+    by_strategy: dict[str, list[float]] = {}
+    for fr in folds:
+        for name, value in fr.selected:
+            m = fr.oos_metrics.get(name, {})
+            total = m.get("total")
+            if total is None:
+                continue
+            total = float(total)
+            oos.append(total)
+            by_strategy.setdefault(name, []).append(total)
+            is_total = fr.is_metrics.get(name, {}).get("total")
+            if is_total and is_total > 0:
+                degradation.append(total / float(is_total))
+    n = len(oos)
+    positive = sum(1 for v in oos if v > 0)
+    p = ST.binom_test(positive, n)
+    per = {}
+    for name, vals in by_strategy.items():
+        per[name] = {
+            "n": len(vals), "mean": statistics.mean(vals),
+            "p": ST.sign_test_p(vals),
+            "ci": ST.bootstrap_ci(vals),
+        }
+    rejects = ST.bh_fdr([d["p"] for d in per.values()]) if per else []
+    for (name, _), rejected in zip(per.items(), rejects):
+        per[name]["fdr_significant"] = rejected
+    return {
+        "n": n,
+        "positive": positive,
+        "binom_p": p,
+        "label": ST.significance_label(p, n),
+        "mean_ci": ST.bootstrap_ci(oos),
+        "median_ci": ST.bootstrap_ci(oos, statistics.median),
+        "degradation_ci": ST.bootstrap_ci(degradation, statistics.median),
+        "per_strategy": per,
+    }
 
 # ---------------------------------------------------------------- 输出
 
@@ -243,6 +299,7 @@ def write_study(study: StudyResult, out_dir: Path) -> None:
 
     payload = {
         "params": p,
+        "stats": study.stats,
         "folds": [
             {
                 "name": fr.fold.name,
@@ -324,17 +381,51 @@ def _render_markdown(study: StudyResult) -> str:
         lines.append(f"| {name} | {len(vals)} | {_fmt(statistics.mean(vals))} | "
                      f"{sum(1 for v in vals if v > 0)}/{len(vals)} |")
 
+    st = study.stats
     positive = sum(1 for v in oos_totals if v > 0)
+    lines += ["", "## 统计检验", ""]
+    if st.get("n"):
+        mci, dci, gci = st["mean_ci"], st["median_ci"], st["degradation_ci"]
+        lines.append(
+            f"- 样本外盈利 **{st['positive']}/{st['n']}** 次；精确二项检验"
+            f"（H₀: 胜率 = 50%）p = **{st['binom_p']:.3f}** → **{st['label']}**。")
+        lines.append(
+            f"- 样本外收益均值 95% bootstrap CI：[{_fmt(mci[0])}, {_fmt(mci[1])}]；"
+            f"中位数 CI：[{_fmt(dci[0])}, {_fmt(dci[1])}]。")
+        if gci[0] is not None:
+            lines.append(
+                f"- 样本外/样本内收益比中位数 95% CI：[{gci[0]:.2f}, {gci[1]:.2f}]。")
+        if p.get("fdr_alpha") is not None:
+            lines.append(
+                f"- 训练窗筛选已启用 BH-FDR 多重比较校正（α={p['fdr_alpha']}）。")
+        lines += ["", "| 策略 | 样本外期数 | 均值 | 符号检验 p | FDR 显著 | 均值 95% CI |",
+                  "| --- | ---: | ---: | ---: | :---: | --- |"]
+        for name, d in sorted(st["per_strategy"].items(), key=lambda x: -x[1]["mean"]):
+            ci = d["ci"]
+            lines.append(
+                f"| {name} | {d['n']} | {_fmt(d['mean'])} | {d['p']:.3f} | "
+                f"{'是' if d.get('fdr_significant') else '否'} | "
+                f"[{_fmt(ci[0])}, {_fmt(ci[1])}] |")
+    else:
+        lines.append("无可用样本外观测，无法做统计检验。")
+
     lines += ["", "## 自动结论（可贴入 README）", ""]
     if oos_totals:
         lines.append(
             f"> 在 {len(study.folds)} 个不重叠的测试窗中，样本内选出的策略共有 "
             f"{len(oos_totals)} 次样本外观测，其中 **{positive} 次（{positive / len(oos_totals):.0%}）** "
             f"仍为正收益，样本外收益中位数 **{_fmt(statistics.median(oos_totals))}** 元。")
-        if degradations:
+        if st.get("n"):
             lines.append(
-                f"> 以样本内收益为基准，样本外/样本内收益比的中位数为 "
-                f"**{statistics.median(degradations):.2f}**，"
+                f"> 二项检验 p = **{st['binom_p']:.3f}**（**{st['label']}**）："
+                + ("样本外盈利比例与随机无异，不能据此认定选策略有效。"
+                   if st["label"] != "显著" else
+                   "样本外盈利比例显著高于随机水平。"))
+        if degradations and st["degradation_ci"][0] is not None:
+            g = st["degradation_ci"]
+            lines.append(
+                f"> 样本外/样本内收益比中位数 **{statistics.median(degradations):.2f}** "
+                f"（95% CI [{g[0]:.2f}, {g[1]:.2f}]），"
                 + ("样本外收益明显衰减。" if statistics.median(degradations) < 1
                    else "样本外未观察到系统性衰减。"))
     else:

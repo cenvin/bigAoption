@@ -7,6 +7,7 @@ from pathlib import Path
 
 from . import data as D
 from .engine import Backtest, Settings
+from .experiment import Experiment
 from .report import (write_basis, write_calibration, write_regimes,
                      write_result, write_summary, write_tail_risk)
 from .study import Study, build_folds, write_study
@@ -87,13 +88,20 @@ def cmd_study(args: argparse.Namespace) -> None:
         folds, settings.strategies, objective=args.objective, top=args.top,
         min_cycles=args.min_cycles, min_total=args.min_total,
         max_stale=args.max_stale, max_low_liquidity=args.max_low_liquidity,
-        max_skip_rate=args.max_skip_rate)
+        max_skip_rate=args.max_skip_rate, fdr_alpha=args.fdr_alpha)
     write_study(study, Path(args.output))
     print(f"已完成 {len(folds)} 个 walk-forward fold，输出目录: {args.output}")
     for fr in study.folds:
         names = ", ".join(name for name, _ in fr.selected) or "（无入选）"
         print(f" - {fr.fold.name}: {fr.fold.train_start}~{fr.fold.train_end} -> "
               f"{fr.fold.test_start}~{fr.fold.test_end} | {names}")
+
+
+def cmd_experiment(args: argparse.Namespace) -> None:
+    """按统一实验配置一键跑完回测与样本外检验。"""
+    experiment = Experiment.from_file(args.file)
+    summary = experiment.run(only=args.only, output_root=args.output_root)
+    print("实验完成：", json.dumps(summary, ensure_ascii=False))
 
 
 def cmd_audit(args: argparse.Namespace) -> None:
@@ -155,8 +163,16 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("--cost-param", action="append", default=None)
     t.add_argument("--max-skip-rate", type=float, default=None,
                    help="训练窗跳过期占比上限（缺数据期不参与选择的硬约束）")
+    t.add_argument("--fdr-alpha", type=float, default=None,
+                   help="训练窗筛选的 BH-FDR 显著性水平（如 0.05），默认不启用")
     t.set_defaults(func=cmd_study)
 
+    e = sub.add_parser("experiment", help="按实验配置一键回测 + 样本外检验")
+    e.add_argument("--file", default="experiments/default.json")
+    e.add_argument("--only", choices=["all", "backtest", "study"], default="all")
+    e.add_argument("--output-root", default=None,
+                   help="输出根目录（覆盖配置中的相对路径）")
+    e.set_defaults(func=cmd_experiment)
     a = sub.add_parser("audit", help="数据质量审计")
     a.add_argument("--index", default="data/raw/index_daily.csv")
     a.add_argument("--options", default="data/raw/option_daily.csv")

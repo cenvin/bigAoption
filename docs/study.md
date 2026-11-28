@@ -89,3 +89,22 @@ PYTHONPATH=src python3 -m bigoption study \
 - `--margin-model`：改变资金占用口径，可配合 `return_on_margin` 使用。
 
 带缺数据约束的输出示例见 `reports_v2_p1/study.md`。
+
+## 统计检验（自动生成）
+
+`study.md` 现在包含自动生成的统计检验段：
+
+- **二项检验**：样本外盈利次数 vs 随机 50%，给出精确 p 值和「显著 / 不显著 / 样本不足」标签；
+- **bootstrap 置信区间**：样本外收益均值/中位数、样本外/样本内收益比的中位数，95% CI；
+- **BH-FDR 多重比较校正**：`--fdr-alpha 0.05` 时先对训练窗每个策略做符号检验，校正后只保留有统计证据的候选；
+- **逐策略表**：每策略样本外期数、均值、符号检验 p、FDR 是否显著、均值 CI。
+
+注意：每个策略在每个 fold 只有 1 次样本外观测，逐策略符号检验的 p 值天然接近 1、CI 退化为单点；因此逐策略结果只能作为描述性信息，整体结论以二项检验和 bootstrap CI 为准。
+
+用统一配置一次跑完回测和检验：
+
+```bash
+PYTHONPATH=src python3 -m bigoption experiment --file experiments/default.json
+```
+
+配置结构见 [`experiments.md`](experiments.md)。

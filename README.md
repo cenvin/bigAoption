@@ -15,8 +15,8 @@ python3 scripts/fetch_raw_data.py
 # 全量回测（默认成本：15 元/手/边 + 2 点/边滑点）
 PYTHONPATH=src python3 -m bigoption backtest --output reports_v2
 
-# Walk-forward 样本外检验（只用训练窗挑策略，测试窗不参与选择）
-PYTHONPATH=src python3 -m bigoption study --output reports_v2_study
+# 一条命令跑完全部回测 + 样本外检验（配置见 experiments/default.json）
+PYTHONPATH=src python3 -m bigoption experiment
 
 # 测试（含 golden master）
 BIGOPTION_GOLDEN=1 PYTHONPATH=src python3 -m unittest discover -s tests -v
@@ -47,13 +47,15 @@ BIGOPTION_GOLDEN=1 PYTHONPATH=src python3 -m unittest discover -s tests -v
 - **尾部风险指标**：`reports_v2/tail_risk.md` 输出 VaR / CVaR 与理论最大亏损。
 - **事件化退出规则**：策略可配置 `exit_rules`（止损 / 止盈 / 时间 / IV 分位），逐日检查并触发平仓，示例见 `config/examples/exit_rules.json`。
 - **Walk-forward 实验**：训练窗选策略、测试窗检验，支持 `--max-skip-rate`、`--max-stale`、`--max-low-liquidity` 等数据质量硬约束，自动生成结论文案。
+- **统计检验**：样本外盈利次数做精确二项检验，收益差做 bootstrap 置信区间，训练窗筛选支持 BH-FDR 多重比较校正。
+- **统一实验配置 + CI**：一条命令复现完整研究；GitHub Actions 每次 push / PR 运行测试、golden master 与实验冒烟测试。
 - **回归保障**：`tests/golden.json` 锁定数据与结论哈希，重构不得悄悄改变结果。
 
 方法与参数详见 [`docs/methodology.md`](docs/methodology.md)、[`docs/study.md`](docs/study.md)、[`docs/p1.md`](docs/p1.md)。
 
 ## 关键量化结论
 
-- **样本外衰减**：默认 walk-forward 的 10 次样本外观测中仅 5 次盈利（50%），样本外收益中位数 −20,448，样本外/样本内收益比中位数 −0.14。详见 [`reports_v2_study/study.md`](reports_v2_study/study.md)。
+- **样本外衰减**：默认 walk-forward 的 10 次样本外观测中仅 5 次盈利（50%），二项检验 p = 1.000（**不显著**，与随机无异）；样本外收益中位数 −20,448，收益比中位数 −0.14。详见 [`reports_v2_study/study.md`](reports_v2_study/study.md)。
 - **规模不经济**：HO 实3档 Put 在流动性模型下放大 10 倍后由 +70,303 变为 −70,301。详见 [`reports_v2_p1/scale_impact.md`](reports_v2_p1/scale_impact.md)。
 - **尾部远大于回撤**：HO 实3档 Put 理论最大亏损约 32 万元，是历史最大回撤的 10.1 倍。
 - **保证金口径敏感**：同一策略平均占用从 53,755（research）升至 266,145（max_loss），收益/占用从 1.31 降至 0.26。
@@ -66,7 +68,7 @@ config/examples/            退出规则示例
 data/raw/                   原始指数 / 期权 / 期货日线 CSV
 scripts/                    数据抓取与配置迁移
 src/bigoption/              回测引擎（DSL、成本、保证金、规则、指标、报告、walk-forward）
-tests/                      55 项测试 + golden master 基线
+tests/                      61 项测试 + golden master 基线
 reports_v2/                 全量回测结果与专题报告
 reports_v2_study/           样本外检验结果（自动生成）
 reports_v2_p1/              规模影响与带约束样本外结果
