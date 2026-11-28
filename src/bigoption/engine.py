@@ -1,14 +1,17 @@
 """逐日盯市回测引擎：日频、规则化选合约、双边成本、现金交割。"""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from typing import Optional
 import math
 
 from . import data as D
 from . import vol
+from .costs import build_cost_model
 from .dsl import DETERMINISTIC_KINDS, resolve_legs
+from .margin import build_margin_model, policy_of
+from .rules import ExitContext, build_rules
 from .model import (Leg, add_months, contract_code, contract_month, expiry_date,
                     intrinsic, next_trading_day, select_strike, strike_grid,
                     ym_key)
@@ -38,6 +41,10 @@ class Settings:
     hedge_cost_points_per_unit: float = 0.7
     hedge_threshold_units: float = 0.2
     futures_symbols: dict[str, str] | None = None
+    cost_model: str = "flat"                       # flat / liquidity
+    cost_model_params: dict = field(default_factory=dict)
+    margin_model: str = "research"                 # research / max_loss / notional
+    qty_scale: float = 1.0                         # 规模放大倍数（>1 时冲击成本非线性）
 
     @classmethod
     def from_dict(cls, raw: dict) -> "Settings":
@@ -78,6 +85,10 @@ class Cycle:
     futures_used: bool = False
     entry_futures: Optional[float] = None
     basis_annualized: Optional[float] = None
+    early_exit: bool = False
+    exit_reason: Optional[str] = None
+    exit_date: Optional[date] = None
+    holding_days: Optional[int] = None
 
 
 @dataclass
@@ -87,6 +98,7 @@ class Result:
     equity: list[tuple[date, float]]
     cycles: list[Cycle]
     metrics: dict
+    skipped: int = 0          # 因缺合约/缺价格跳过的期数
 
 
 def _index_settle(index_bar: dict, mode: str) -> float:
@@ -139,6 +151,8 @@ class Backtest:
         self.options = options
         self.futures = futures or {}
         self.warnings: list[str] = []
+        self.cost = build_cost_model(settings)
+        self.margin = build_margin_model(settings)
         self._iv_cache: dict[str, dict[date, float]] = {}
         self._delta_cache: dict[tuple, float] = {}
 
@@ -182,81 +196,10 @@ class Backtest:
         return total
 
     def _margin(self, legs: list[Leg], fills: dict[str, float], spot: float,
-                mult: float, close_expiry: date, spec: dict) -> float:
-        """保证金占用（研究口径，非交易所精确值）。
-
-        - 套利类（箱体/转换/反转换）：占用取到期最大亏损，确定支付组合接近 0。
-        - 其余：交易所卖方保证金近似，同到期同方向被保护的空腿按行权价宽度封顶；
-          指数多头/空头按 15% 名义价值计占用，被指数覆盖的卖出期权不再重复计。
-        """
-        s = self.s
-        base = spot * mult * s.short_margin_rate
-        kind = spec.get("kind", "")
-        policy = spec.get("margin_policy") or (
-            "deterministic" if kind in DETERMINISTIC_KINDS else "exchange")
-
-        def pnl_at(st: float) -> float:
-            total = 0.0
-            for leg in legs:
-                if leg.cp == "IDX":
-                    total += (st - fills.get(leg.code, spot)) * mult * leg.side * leg.qty
-                elif leg.expiry is not None and leg.expiry <= close_expiry:
-                    total += ((intrinsic(leg.cp, leg.strike, st)
-                               - fills.get(leg.code, 0.0))
-                              * mult * leg.side * leg.qty)
-            return total
-
-        grid = [spot * i / 100.0 for i in range(0, 201)]
-        max_loss = max(0.0, -min(pnl_at(st) for st in grid))
-        if policy == "deterministic":
-            return max_loss
-
-        holds_index = any(l.cp == "IDX" for l in legs)
-        expiring = [l for l in legs
-                    if l.cp in ("C", "P")
-                    and l.expiry is not None and l.expiry <= close_expiry]
-
-        if not holds_index:
-            # 无指数腿：风险有界（两翼都不亏）用到期最大亏损，否则用交易所保证金。
-            # 空头 put 的到期斜率 +1（S→0 亏损扩大），空头 call 的斜率 -1（S→∞ 亏损扩大）。
-            slope_low = -sum(l.side * l.qty for l in expiring if l.cp == "P")
-            slope_high = sum(l.side * l.qty for l in expiring if l.cp == "C")
-            if slope_low <= 0 and slope_high >= 0:
-                return max_loss
-
-        exchange = 0.0
-        long_qty = {id(l): l.qty for l in legs
-                    if l.side > 0 and l.cp in ("C", "P")}
-        for leg in legs:
-            if leg.cp == "IDX":
-                exchange += base * abs(leg.qty)
-                continue
-            if leg.side >= 0:
-                continue
-            if holds_index:
-                continue  # 已被指数腿覆盖
-            otm = (max(leg.strike - spot, 0.0) if leg.cp == "C"
-                   else max(spot - leg.strike, 0.0))
-            per = (fills.get(leg.code, 0.0) * mult
-                   + max(base - otm * mult, base * 0.5))
-            need = leg.qty
-            capped = 0.0
-            for lng in legs:
-                if need <= 0:
-                    break
-                if lng.side <= 0 or lng.cp != leg.cp or lng.expiry != leg.expiry:
-                    continue
-                protective = ((leg.cp == "C" and lng.strike > leg.strike)
-                              or (leg.cp == "P" and lng.strike < leg.strike))
-                avail = long_qty.get(id(lng), 0)
-                if not protective or avail <= 0:
-                    continue
-                use = min(need, avail)
-                capped += abs(leg.strike - lng.strike) * mult * use
-                long_qty[id(lng)] = avail - use
-                need -= use
-            exchange += capped + per * need
-        return exchange
+                 mult: float, close_expiry: date, spec: dict) -> float:
+        """按可插拔模型计算保证金占用（研究口径，非交易所精确值）。"""
+        return self.margin.margin(legs, fills, spot, mult, close_expiry,
+                                  policy_of(spec), self.s.short_margin_rate)
 
     def run(self, spec: dict) -> Result:
         s = self.s
@@ -277,6 +220,7 @@ class Backtest:
         cycles: list[Cycle] = []
         equity: list[tuple[date, float]] = []
         realized = 0.0
+        skipped = 0
         y, m = int(start_ym[:4]), int(start_ym[4:])
         while True:
             prev_ym = ym_key(y, m)
@@ -289,8 +233,13 @@ class Backtest:
 
             spot = float(index_bars[od]["close"])
             legs, close_expiry = _build_legs(spec, product, spot, targ, ty, tm, tdays)
+            scale = s.qty_scale
+            if scale != 1.0:
+                legs = [replace(leg, qty=max(1, int(round(leg.qty * scale))))
+                        for leg in legs]
             if not legs:
                 self.warnings.append(f"{spec['name']} {targ}: 无法选出合约")
+                skipped += 1
                 y, m = ty, tm
                 continue
 
@@ -305,6 +254,7 @@ class Backtest:
                     f"{spec['name']} {targ}: 缺少期货 {fut_code}，指数腿回退到现货")
 
             entries: list[tuple[Leg, float, float]] = []  # (腿, 成交价, 市场价)
+            leg_volumes: dict[str, int] = {}
             volumes: list[int] = []
             stale = False
             ok = True
@@ -331,13 +281,16 @@ class Backtest:
                     ok = False
                     break
                 stale = stale or used_prior
-                slip = s.slippage_points_per_side
-                adj = price + slip * leg.side
-                entries.append((leg, adj, price))
                 vol_today = series[od].get("volume") if od in series else None
                 if vol_today is not None:
-                    volumes.append(int(vol_today))
+                    vol_today = int(vol_today)
+                    volumes.append(vol_today)
+                    leg_volumes[leg.code] = vol_today
+                adj = price + self.cost.entry_slip(
+                    side=leg.side, qty=leg.qty, volume=vol_today, price=price)
+                entries.append((leg, adj, price))
             if not ok:
+                skipped += 1
                 y, m = ty, tm
                 continue
 
@@ -356,17 +309,21 @@ class Backtest:
                     and not spec.get("use_futures")
                     and any(l.cp == "IDX" for l in legs)):
                 days = (close_expiry - od).days
-                carry_cost = spot * mult * s.index_carry_rate_annual * days / 365.0
+                carry_cost = spot * mult * s.index_carry_rate_annual * days / 365.0 * scale
 
             # 开仓费用
-            realized -= s.fee_per_contract_per_side * sum(leg.qty for leg in legs)
+            realized -= self.cost.fee(sum(leg.qty for leg in legs))
 
-            # 逐日盯市
+            # 逐日盯市（可选事件化退出）
+            rules = build_rules(spec)
             hedge_delta = bool(spec.get("hedge_delta"))
             hedge_units = 0.0
             hedge_total = 0.0
             hedge_cost_total = 0.0
             prev_spot = None
+            early_exit = False
+            exit_reason = None
+            exit_day = None
             mark_dates = [d for d in tdays if od <= d <= close_expiry]
             for d in mark_dates:
                 fl = 0.0
@@ -399,19 +356,45 @@ class Backtest:
                         hedge_total -= cost
                         hedge_cost_total += cost
                         hedge_units = target
+                if rules:
+                    cur_iv = self._atm_ivs(product).get(d)
+                    cur_rank = (vol.iv_rank(self._atm_ivs(product), d, cur_iv)
+                                if cur_iv is not None else None)
+                    ctx = ExitContext(d, fl, (d - od).days, cur_rank, cur_iv)
+                    for rule in rules:
+                        if rule.check(ctx):
+                            early_exit, exit_reason, exit_day = True, rule.name, d
+                            break
                 eq = realized + fl
                 if equity and equity[-1][0] == d:
                     equity[-1] = (d, eq)
                 else:
                     equity.append((d, eq))
+                if early_exit:
+                    break
 
-            # 结算 / 平仓
-            final_bar = index_bars[close_expiry]
+            # 结算 / 平仓（提前退出时按退出日收盘价平掉全部腿）
+            settle_day = exit_day if early_exit else close_expiry
+            final_bar = index_bars[settle_day]
             settle_spot = _index_settle(final_bar, s.settle_price_mode)
             net_this = 0.0
             underlying_pnl = 0.0
             for leg, entry_price, _ in entries:
-                if leg.expiry is not None and leg.expiry <= close_expiry and leg.cp != "IDX":
+                if early_exit:
+                    if leg.cp == "IDX":
+                        exit_price = float(final_bar["close"])
+                        if fut_series:
+                            fp, _ = D.price_on(fut_series, settle_day, "close")
+                            if fp:
+                                exit_price = fp
+                    else:
+                        series = self.options[(product, leg.code)]
+                        raw, _ = D.price_on(series, settle_day, s.mark_price_field)
+                        raw = raw if raw is not None else entry_price
+                        exit_price = raw + self.cost.exit_slip(
+                            side=leg.side, qty=leg.qty,
+                            volume=leg_volumes.get(leg.code), price=raw)
+                elif leg.expiry is not None and leg.expiry <= close_expiry and leg.cp != "IDX":
                     exit_price = intrinsic(leg.cp, leg.strike, settle_spot)
                 elif leg.cp == "IDX":
                     exit_price = float(final_bar["close"])
@@ -423,28 +406,32 @@ class Backtest:
                     series = self.options[(product, leg.code)]
                     raw, _ = D.price_on(series, close_expiry, s.mark_price_field)
                     raw = raw if raw is not None else entry_price
-                    slip = s.slippage_points_per_side
-                    exit_price = raw - slip * leg.side
+                    exit_price = raw + self.cost.exit_slip(
+                        side=leg.side, qty=leg.qty,
+                        volume=leg_volumes.get(leg.code), price=raw)
                 pnl = (exit_price - entry_price) * mult * leg.side * leg.qty
                 if leg.cp == "IDX":
                     underlying_pnl += pnl
                 realized += pnl
                 net_this += pnl
-                exit_fee = s.fee_per_contract_per_side * leg.qty
+                exit_fee = self.cost.fee(leg.qty)
                 realized -= exit_fee
                 net_this -= exit_fee
 
             if carry_cost:
-                realized -= carry_cost
-                net_this -= carry_cost
+                used = carry_cost * (
+                    min((settle_day - od).days / max((close_expiry - od).days, 1), 1.0)
+                    if early_exit else 1.0)
+                realized -= used
+                net_this -= used
             if hedge_delta:
                 realized += hedge_total
                 net_this += hedge_total
 
-            if equity and equity[-1][0] == close_expiry:
-                equity[-1] = (close_expiry, realized)
+            if equity and equity[-1][0] == settle_day:
+                equity[-1] = (settle_day, realized)
             else:
-                equity.append((close_expiry, realized))
+                equity.append((settle_day, realized))
 
             cycles.append(Cycle(
                 strategy=spec["name"], symbol=product, ym=targ, open_date=od,
@@ -455,11 +442,14 @@ class Backtest:
                 carry_cost=carry_cost, hedge_cost=hedge_cost_total,
                 futures_used=futures_used, entry_futures=entry_futures,
                 basis_annualized=basis_annualized,
+                early_exit=early_exit, exit_reason=exit_reason,
+                exit_date=settle_day if early_exit else None,
+                holding_days=(settle_day - od).days,
             ))
             y, m = ty, tm
 
         from .metrics import compute_metrics
         result = Result(name=spec["name"], spec=spec, equity=equity,
-                        cycles=cycles, metrics={})
+                        cycles=cycles, metrics={}, skipped=skipped)
         result.metrics = compute_metrics(result, self.s.initial_capital, mult)
         return result

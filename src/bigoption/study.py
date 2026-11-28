@@ -105,7 +105,8 @@ def select_strategies(results: Iterable[Result], objective: str = "return_mdd_ra
                       top: int = 5, min_cycles: int = 6,
                       min_total: float | None = None,
                       max_stale: int | None = None,
-                      max_low_liquidity: int | None = None) -> list[tuple[str, float]]:
+                      max_low_liquidity: int | None = None,
+                      max_skip_rate: float | None = None) -> list[tuple[str, float]]:
     """只用训练窗指标选策略，返回 (策略名, 目标值) 降序列表。"""
     candidates: list[tuple[float, str]] = []
     for r in results:
@@ -118,6 +119,8 @@ def select_strategies(results: Iterable[Result], objective: str = "return_mdd_ra
             continue
         if (max_low_liquidity is not None
                 and (m.get("low_liquidity_cycles") or 0) > max_low_liquidity):
+            continue
+        if max_skip_rate is not None and (m.get("skip_rate") or 0) > max_skip_rate:
             continue
         value = m.get(objective)
         if value is None:
@@ -157,7 +160,8 @@ class Study:
             objective: str = "return_mdd_ratio", top: int = 5,
             min_cycles: int = 6, min_total: float | None = None,
             max_stale: int | None = None,
-            max_low_liquidity: int | None = None) -> StudyResult:
+            max_low_liquidity: int | None = None,
+            max_skip_rate: float | None = None) -> StudyResult:
         by_name = {s["name"]: s for s in specs}
         fold_results: list[FoldResult] = []
         for fold in folds:
@@ -165,7 +169,8 @@ class Study:
             chosen = select_strategies(
                 train.values(), objective=objective, top=top,
                 min_cycles=min_cycles, min_total=min_total,
-                max_stale=max_stale, max_low_liquidity=max_low_liquidity)
+                max_stale=max_stale, max_low_liquidity=max_low_liquidity,
+                max_skip_rate=max_skip_rate)
             test_specs = [by_name[name] for name, _ in chosen]
             test = self._run_window(fold.test_start, fold.test_end, test_specs)
 
@@ -182,6 +187,7 @@ class Study:
                 "objective": objective, "top": top, "min_cycles": min_cycles,
                 "min_total": min_total, "max_stale": max_stale,
                 "max_low_liquidity": max_low_liquidity,
+                "max_skip_rate": max_skip_rate,
                 "n_strategies": len(specs),
                 "fee": self.settings.fee_per_contract_per_side,
                 "slippage": self.settings.slippage_points_per_side,

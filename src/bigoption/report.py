@@ -254,3 +254,38 @@ def write_basis(results: list[Result], out_dir: Path) -> None:
     lines += ["", "> 基差为负时，用现货指数做转换套利的对冲腿会系统性亏损——"
               "这正是 `calibration.md` 里转换/反转换出现方向性偏差的原因。", ""]
     (out_dir / "basis.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def write_tail_risk(results: list[Result], out_dir: Path) -> None:
+    """尾部风险专表：历史分位损失 vs 理论最大亏损。"""
+    cols = ["name", "n_cycles", "var_95", "cvar_95", "tail_loss_share",
+            "worst_cycle", "theoretical_max_loss", "max_loss_to_mdd", "mdd"]
+    rows = []
+    for r in results:
+        m = r.metrics
+        rows.append([r.name] + [m.get(c, "") for c in cols[1:]])
+    _write_csv(out_dir / "tail_risk.csv", cols, rows)
+
+    ranked = sorted(results, key=lambda r: -(r.metrics.get("theoretical_max_loss") or 0))
+    lines = [
+        "# 尾部风险（自动生成）", "",
+        "> `var_95` / `cvar_95` 是 36 期单期盈亏的经验 5% 分位与尾部均值（金额，负数表示亏损）；"
+        "`theoretical_max_loss` 忽略已收权利金、按 0~10 倍标的价格网格估算组合到期最大亏损，"
+        "是保守上界。历史最大回撤远小于理论最大亏损时，说明回撤严重低估左尾。", "",
+        "| 策略 | VaR95 | CVaR95 | 理论最大亏损 | 最大回撤 | 理论亏损/回撤 |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for r in ranked:
+        m = r.metrics
+        lines.append(
+            f"| {r.name} | {_fmt_num(m.get('var_95'))} | {_fmt_num(m.get('cvar_95'))} | "
+            f"{_fmt_num(m.get('theoretical_max_loss'))} | {_fmt_num(m.get('mdd'))} | "
+            f"{m.get('max_loss_to_mdd') or '-'} |")
+    lines += ["", "不构成投资建议。", ""]
+    (out_dir / "tail_risk.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def _fmt_num(value) -> str:
+    if value is None:
+        return "-"
+    return f"{value:,.0f}"

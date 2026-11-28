@@ -8,8 +8,24 @@ from pathlib import Path
 from . import data as D
 from .engine import Backtest, Settings
 from .report import (write_basis, write_calibration, write_regimes,
-                     write_result, write_summary)
+                     write_result, write_summary, write_tail_risk)
 from .study import Study, build_folds, write_study
+
+
+def _apply_model_args(settings, args) -> None:
+    """把成本/保证金/规模参数从 CLI 覆盖到 Settings。"""
+    if getattr(args, "cost_model", None):
+        settings.cost_model = args.cost_model
+    if getattr(args, "margin_model", None):
+        settings.margin_model = args.margin_model
+    if getattr(args, "qty_scale", None) is not None:
+        settings.qty_scale = args.qty_scale
+    for item in getattr(args, "cost_param", None) or []:
+        key, _, value = item.partition("=")
+        if not key:
+            raise ValueError(f"无效的 --cost-param: {item}")
+        settings.cost_model_params[key] = (
+            float(value) if value.replace(".", "", 1).isdigit() else value)
 
 
 def cmd_backtest(args: argparse.Namespace) -> None:
@@ -21,6 +37,7 @@ def cmd_backtest(args: argparse.Namespace) -> None:
         settings.slippage_points_per_side = args.slippage
     if args.index_carry is not None:
         settings.index_carry_rate_annual = args.index_carry
+    _apply_model_args(settings, args)
     index = D.load_index_daily(args.index)
     options = D.load_option_daily(args.options)
     futures = D.load_futures_daily(args.futures)
@@ -38,6 +55,7 @@ def cmd_backtest(args: argparse.Namespace) -> None:
     write_regimes(results, out)
     write_calibration(results, gross, out, settings.option_multipliers or {})
     write_basis(results, out)
+    write_tail_risk(results, out)
     print(f"已完成 {len(results)} 个策略，输出目录: {out}")
     if engine.warnings:
         print(f"警告 {len(engine.warnings)} 条，前 5 条：")
@@ -53,6 +71,7 @@ def cmd_study(args: argparse.Namespace) -> None:
         settings.fee_per_contract_per_side = args.fee
     if args.slippage is not None:
         settings.slippage_points_per_side = args.slippage
+    _apply_model_args(settings, args)
     index = D.load_index_daily(args.index)
     options = D.load_option_daily(args.options)
     futures = D.load_futures_daily(args.futures) if args.futures else {}
@@ -67,7 +86,8 @@ def cmd_study(args: argparse.Namespace) -> None:
     study = Study(settings, index, options, futures).run(
         folds, settings.strategies, objective=args.objective, top=args.top,
         min_cycles=args.min_cycles, min_total=args.min_total,
-        max_stale=args.max_stale, max_low_liquidity=args.max_low_liquidity)
+        max_stale=args.max_stale, max_low_liquidity=args.max_low_liquidity,
+        max_skip_rate=args.max_skip_rate)
     write_study(study, Path(args.output))
     print(f"已完成 {len(folds)} 个 walk-forward fold，输出目录: {args.output}")
     for fr in study.folds:
@@ -97,6 +117,13 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--slippage", type=float, default=None, help="覆盖每边滑点（点）")
     b.add_argument("--index-carry", type=float, default=None,
                    help="覆盖指数腿年化融资成本（仅套利类策略，默认 0.03）")
+    b.add_argument("--cost-model", choices=["flat", "liquidity"], default=None)
+    b.add_argument("--margin-model",
+                   choices=["research", "max_loss", "notional"], default=None)
+    b.add_argument("--qty-scale", type=float, default=None,
+                   help="规模放大倍数（>1 时流动性成本模型会计入冲击成本）")
+    b.add_argument("--cost-param", action="append", default=None,
+                   help="成本模型参数，如 --cost-param ref_volume=500（可重复）")
     b.set_defaults(func=cmd_backtest)
 
 
@@ -121,6 +148,13 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("--max-low-liquidity", type=int, default=None)
     t.add_argument("--fee", type=float, default=None)
     t.add_argument("--slippage", type=float, default=None)
+    t.add_argument("--cost-model", choices=["flat", "liquidity"], default=None)
+    t.add_argument("--margin-model",
+                   choices=["research", "max_loss", "notional"], default=None)
+    t.add_argument("--qty-scale", type=float, default=None)
+    t.add_argument("--cost-param", action="append", default=None)
+    t.add_argument("--max-skip-rate", type=float, default=None,
+                   help="训练窗跳过期占比上限（缺数据期不参与选择的硬约束）")
     t.set_defaults(func=cmd_study)
 
     a = sub.add_parser("audit", help="数据质量审计")

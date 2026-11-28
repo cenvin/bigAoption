@@ -231,3 +231,14 @@ v2 用前后半切分、IV 分位等方式披露了选择偏差，但仍是在�
 值得注意的是：第一个训练窗入选的是买方跨式/Guts（样本内收益/回撤比 1.7~1.8），在测试窗全部转为亏损；第二个训练窗入选的卖 Put 类与反向转换则多数仍为正。这正说明"按样本内收益/回撤挑最优"极不稳定，不能作为策略选定依据。
 
 配置层面，策略形态已改为**声明式 DSL**：`config/strategies.json` 中每个策略直接列出 `legs`（合约、相对行权价档位、方向、张数、近/远月），引擎只做解释执行，不再按 `kind` 写死分支。新增策略=加配置，无需改代码；旧配置可用 `scripts/migrate_config.py` 一键升级。详见 [`docs/study.md`](docs/study.md) 与 [`docs/methodology.md`](docs/methodology.md)。
+
+
+## 九、P1：可插拔模型、事件化退出与回归保障
+
+- **成本/保证金可插拔**：`--cost-model liquidity` 引入流动性折价 + `冲击 ∝ 张数²/成交量`，`--qty-scale N` 定量回答"放大 N 倍还能赚多少"；`--margin-model research|max_loss|notional` 改变资金占用口径。默认口径的全量回测与 v2 原 `summary.csv` 逐行一致。规模影响结论见 [`reports_v2_p1/scale_impact.md`](reports_v2_p1/scale_impact.md)：HO 实3档 Put 放大 10 倍后由 +70,303 变为 −70,301。
+- **尾部风险进指标**：`reports_v2/tail_risk.md` 输出 VaR/CVaR 与理论最大亏损。HO 实3档 Put 理论最大亏损约 32 万，是历史最大回撤的 10.1 倍。
+- **事件化退出**：策略可配置 `exit_rules`（止损/止盈/时间/IV 分位），逐日检查、触发即平仓，并输出 `early_exit_rate` 与持有天数；示例见 `config/examples/exit_rules.json`。
+- **缺数据硬约束**：`study --max-skip-rate 0.1` 阻止靠跳过极端月份"胜出"的策略入选。
+- **Golden master**：`tests/golden.json` 锁定数据与结论哈希，`BIGOPTION_GOLDEN=1` 开启回归校验；测试总数 55 项。
+
+方法与参数详见 [`docs/p1.md`](docs/p1.md)。以上不构成投资建议。

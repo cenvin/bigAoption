@@ -71,3 +71,21 @@ Walk-forward 会批量跑全部候选策略，前提是"新增策略"足够便�
 ```
 
 `offset` 是相对 ATM 的行权价档数；`ref: "spot"` + `moneyness/tier` 则保留"按标的价格选实虚档"的旧口径；`month: "far"` 表示次月腿。旧配置（只有 `kind`）由 `dsl.py` 的模板渲染，仍然可用，也可运行 `scripts/migrate_config.py` 升级为显式 `legs`。
+
+## P1 新增约束与模型
+
+Walk-forward 现在还可以直接使用新指标与约束：
+
+```bash
+PYTHONPATH=src python3 -m bigoption study \
+  --max-skip-rate 0.1 --max-stale 4 --max-low-liquidity 20 \
+  --cost-model liquidity --qty-scale 5 --margin-model max_loss \
+  --objective cvar_95
+```
+
+- `--max-skip-rate`：跳过期占比上限，避免"跳过极端月份"造成的虚高收益；
+- `--cost-model` / `--qty-scale`：在样本内外统一使用流动性成本口径；
+- `--objective cvar_95`：用尾部损失（负值越大越好）而非收益/回撤挑策略；
+- `--margin-model`：改变资金占用口径，可配合 `return_on_margin` 使用。
+
+带缺数据约束的输出示例见 `reports_v2_p1/study.md`。

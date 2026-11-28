@@ -1,10 +1,39 @@
 """绩效指标。"""
 from __future__ import annotations
 
+import math
 import statistics
 from datetime import date
 
 from .engine import Result
+from .model import intrinsic
+
+
+def _var_cvar(nets: list[float], q: float = 0.05) -> tuple[float | None, float | None]:
+    if not nets:
+        return None, None
+    vals = sorted(nets)
+    idx = max(0, min(len(vals) - 1, math.ceil(q * len(vals)) - 1))
+    var = vals[idx]
+    tail = [v for v in vals if v <= var]
+    return var, statistics.mean(tail)
+
+
+def _theoretical_max_loss(result: "Result", mult: float) -> float | None:
+    """忽略权利金，按 0~10 倍标的价格网格估算组合最大到期亏损（保守）。"""
+    worst = 0.0
+    for cycle in result.cycles:
+        def pnl(st: float) -> float:
+            total = 0.0
+            for leg in cycle.legs:
+                if leg.cp == "IDX":
+                    total += (st - cycle.spot) * mult * leg.side * leg.qty
+                elif leg.expiry is not None:
+                    total += intrinsic(leg.cp, leg.strike, st) * mult * leg.side * leg.qty
+            return total
+        grid = [cycle.spot * i / 20.0 for i in range(201)]
+        worst = max(worst, max(0.0, -min(pnl(st) for st in grid)))
+    return worst if result.cycles else None
 
 
 def compute_metrics(result: Result, initial_capital: float, multiplier: float = 100.0) -> dict:
@@ -38,7 +67,7 @@ def compute_metrics(result: Result, initial_capital: float, multiplier: float = 
     ivs = [c.atm_iv for c in result.cycles if c.atm_iv is not None]
     ranks = [c.iv_rank for c in result.cycles if c.iv_rank is not None]
     deltas = [c.net_delta for c in result.cycles if c.net_delta is not None]
-    return {
+    out = {
         "total": round(total, 0),
         "n_cycles": len(result.cycles),
         "years": round(years, 2),
@@ -78,3 +107,21 @@ def compute_metrics(result: Result, initial_capital: float, multiplier: float = 
                                      if c.entry_volume is not None and c.entry_volume < 100),
         "stale_fill_cycles": sum(1 for c in result.cycles if c.stale_fill),
     }
+    out["early_exit_rate"] = round(
+        sum(1 for c in result.cycles if c.early_exit) / len(nets), 4) if nets else 0.0
+    holding = [c.holding_days if c.holding_days is not None
+               else (c.expiry - c.open_date).days for c in result.cycles]
+    out["avg_holding_days"] = round(statistics.mean(holding), 1) if holding else None
+    out["skip_rate"] = round(
+        result.skipped / (len(nets) + result.skipped), 4)
+    var, cvar = _var_cvar(nets)
+    out["var_95"] = round(var, 0) if var is not None else None
+    out["cvar_95"] = round(cvar, 0) if cvar is not None else None
+    out["tail_loss_share"] = (
+        round(abs(sum(v for v in nets if v <= var)) / sum(wins), 2)
+        if var is not None and wins and sum(wins) else None)
+    tml = _theoretical_max_loss(result, multiplier)
+    out["theoretical_max_loss"] = round(tml, 0) if tml is not None else None
+    out["max_loss_to_mdd"] = (
+        round(tml / mdd, 2) if tml is not None and mdd else None)
+    return out

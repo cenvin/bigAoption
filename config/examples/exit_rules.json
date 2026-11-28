@@ -1,0 +1,112 @@
+{
+  "description": "示例：事件化退出规则（止损 / 时间退出 / IV 分位退出）",
+  "index_symbols": {
+    "HO": "000016",
+    "IO": "000300",
+    "MO": "000852"
+  },
+  "start_year": 2023,
+  "end_year": 2026,
+  "initial_capital": 1000000,
+  "option_multiplier": 100,
+  "fee_per_contract_per_side": 15.0,
+  "slippage_points_per_side": 2.0,
+  "short_margin_rate": 0.15,
+  "settle_price_mode": "index_close",
+  "mark_price_field": "close",
+  "option_multipliers": {
+    "HO": 100,
+    "IO": 100,
+    "MO": 100
+  },
+  "risk_free_rate": 0.02,
+  "index_carry_rate_annual": 0.03,
+  "hedge_cost_points_per_unit": 0.7,
+  "hedge_threshold_units": 0.2,
+  "strategies": [
+    {
+      "name": "HO_实P3_止损1000",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "exit_rules": [
+        {
+          "type": "stop_loss",
+          "threshold": 1000
+        }
+      ]
+    },
+    {
+      "name": "HO_实P3_持有10天",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "exit_rules": [
+        {
+          "type": "time_exit",
+          "days": 10
+        }
+      ]
+    },
+    {
+      "name": "HO_实P3_低IV退出",
+      "symbol": "HO",
+      "kind": "single",
+      "cp": "P",
+      "moneyness": "itm",
+      "tier": 3,
+      "position": "short",
+      "hold_months": 1,
+      "legs": [
+        {
+          "cp": "P",
+          "ref": "spot",
+          "moneyness": "itm",
+          "tier": 3,
+          "side": -1,
+          "offset": 0,
+          "qty": 1,
+          "month": "near"
+        }
+      ],
+      "exit_rules": [
+        {
+          "type": "iv_exit",
+          "below": 0.3
+        }
+      ]
+    }
+  ]
+}
