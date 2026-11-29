@@ -55,6 +55,7 @@ BIGOPTION_GOLDEN=1 PYTHONPATH=src python3 -m unittest discover -s tests -v
 - **数据血缘与校验**：`data/raw/MANIFEST.json` 记录哈希/行数/日期范围；`audit` 可校验清单，加 `--verify-remote` 联网做第二源交叉核对（失败自动跳过）。
 - **报告可视化**：权益曲线用纯标准库生成 SVG，嵌入总览与样本外报告；总览附自动解读。
 - **回归保障**：`tests/golden.json` 锁定数据与结论哈希，重构不得悄悄改变结果。
+- **Position 抽象**：引擎内部持仓从散落状态提升为一等公民，`Position` / `PositionBook` 封装成交价、剩余张数、已实现盈亏，支持部分平仓与加仓；`price_on` 改用二分索引优化性能。
 
 方法与参数详见 [`docs/methodology.md`](docs/methodology.md)、[`docs/study.md`](docs/study.md)、[`docs/p1.md`](docs/p1.md)。
 

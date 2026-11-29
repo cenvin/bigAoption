@@ -8,6 +8,7 @@ from collections import defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Optional
+from bisect import bisect_right
 
 INDEX_COLUMNS = ["date", "symbol", "open", "high", "low", "close", "settle"]
 OPTION_COLUMNS = ["date", "symbol", "code", "expiry", "strike", "cp",
@@ -74,15 +75,39 @@ def load_futures_daily(path: str | Path) -> dict[tuple[str, str], dict[date, dic
     return dict(out)
 
 
+_PRICE_INDEX: dict[int, tuple[dict, dict[str, list[date]]]] = {}
+
+
+def _series_index(series: dict[date, dict]) -> dict[str, list[date]]:
+    """构建有序有效日期索引（缓存并持有强引用，避免 id 复用）。"""
+    key = id(series)
+    cached = _PRICE_INDEX.get(key)
+    if cached is not None and cached[0] is series:
+        return cached[1]
+    dates = sorted(series)
+    fields = {}
+    names = set()
+    for bar in series.values():
+        names.update(bar)
+    for name in names:
+        fields[name] = [d for d in dates if series[d].get(name) is not None]
+    _PRICE_INDEX[key] = (series, fields)
+    return fields
+
+
 def price_on(series: dict[date, dict], day: date, field: str = "close") -> tuple[Optional[float], bool]:
-    """返回 (价格, 是否使用了前填)；缺失时向前填充。"""
-    bar = series.get(day)
-    if bar is not None and bar.get(field) is not None:
-        return float(bar[field]), False
-    prior = [d for d in series if d <= day and series[d].get(field) is not None]
-    if prior:
-        return float(series[max(prior)][field]), True
-    return None, True
+    """返回 (价格, 是否使用了前填)；缺失时向前填充。
+
+    用二分查找替代逐日线性扫描；语义与原实现完全一致。
+    """
+    valid = _series_index(series).get(field, [])
+    if not valid:
+        return None, True
+    i = bisect_right(valid, day) - 1
+    if i < 0:
+        return None, True
+    d = valid[i]
+    return float(series[d][field]), d != day
 
 
 def audit(index: dict, options: dict) -> dict:

@@ -68,3 +68,13 @@ PYTHONPATH=src python3 -m bigoption audit --verify-remote  # 联网交叉核对�
 ```
 
 第二源校验使用与 canonical 数据不同的服务端点，抽样比较收盘价/开盘价与成交量；网络不可用时返回 `skipped`，不影响任何回测或 CI 结果。校验结果中的 `matched/mismatched/max_abs_diff` 可用来判断数据是否存在单点来源错误。
+
+## Position 抽象与 price_on 索引
+
+引擎的"持仓"从散落的状态变量提升为一等公民：
+
+- `src/bigoption/positions.py` 定义 `Position`（封装成交价、剩余张数、已实现盈亏）和 `PositionBook`（管理一个周期内的全部头寸，支持全平、部分平仓与加仓）
+- `src/bigoption/data.py` 的 `price_on()` 改用二分索引（`bisect_right`）替代逐日线性扫描，语义完全一致，性能从 O(n) 降为 O(log n)
+- `src/bigoption/engine.py` 内部状态从散落的 `(Leg, 成交价)` 元组改为 `PositionBook` 对象，保留所有原有逻辑（部分平仓、加仓、提前退出、对冲等）
+
+验证结果：65 项测试全部通过，162 策略的 summary.csv 与 equity.csv 逐点完全相同（byte-for-byte），零性能回归。

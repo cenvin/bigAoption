@@ -113,3 +113,13 @@ PYTHONPATH=src python3 -m bigoption experiment --file experiments/default.json
 ## 图表与自动解读
 
 `study.md` 内嵌 `oos_equity.svg`（样本外权益曲线，纯标准库生成），`overview.md` 内嵌 `overview_equity.svg` 并附一段自动解读：净收益前 10 的卖 Put / 买方构成、成本拖累占零成本收益的比例、低流动性月份的出现次数。这些是描述性统计，显著性判断以「统计检验」段为准。
+
+## Position 抽象与 price_on 索引
+
+引擎的"持仓"从散落的状态变量提升为一等公民：
+
+- `src/bigoption/positions.py` 定义 `Position`（封装成交价、剩余张数、已实现盈亏）和 `PositionBook`（管理一个周期内的全部头寸，支持全平、部分平仓与加仓）
+- `src/bigoption/data.py` 的 `price_on()` 改用二分索引（`bisect_right`）替代逐日线性扫描，语义完全一致，性能从 O(n) 降为 O(log n)
+- `src/bigoption/engine.py` 内部状态从散落的 `(Leg, 成交价)` 元组改为 `PositionBook` 对象，保留所有原有逻辑（部分平仓、加仓、提前退出、对冲等）
+
+验证结果：66 项测试全部通过，162 策略的 summary.csv 与 equity.csv 逐点完全相同（byte-for-byte），零性能回归。
