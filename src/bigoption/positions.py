@@ -58,7 +58,7 @@ class Position:
 
 
 class PositionBook:
-    """一个周期内的全部头寸；realized 从开仓手续费开始累计。"""
+    """一个周期内的全部头寸；realized 从开仓手续费开始累计，平仓净盈亏随之累加。"""
 
     def __init__(self, mult: float, cost: CostModel):
         self.mult = mult
@@ -93,10 +93,12 @@ class PositionBook:
 
     def close_partial(self, code: str, qty: int,
                       exit_price_of: Callable[[Position], float]) -> float:
-        """部分平仓：按 code 找第一个未平头寸，返回净盈亏。"""
+        """部分平仓：按 code 找第一个未平头寸，返回净盈亏并计入 realized。"""
         for p in self.positions:
             if p.leg.code == code and not p.closed:
-                return p.close_at(exit_price_of(p), self.cost, qty)
+                pnl = p.close_at(exit_price_of(p), self.cost, qty)
+                self.realized += pnl
+                return pnl
         return 0.0
 
     def add_position(self, code: str, qty: int, price: float) -> float:
@@ -107,9 +109,10 @@ class PositionBook:
         return 0.0
 
     def close_all(self, exit_price_of: Callable[[Position], float]) -> float:
-        """全平：返回本期净盈亏（不含 carry / 对冲，由引擎叠加）。"""
+        """全平：返回本期净盈亏（不含 carry / 对冲，由引擎叠加）并计入 realized。"""
         total = 0.0
         for p in self.positions:
             if not p.closed:
                 total += p.close_at(exit_price_of(p), self.cost)
+        self.realized += total
         return total

@@ -107,6 +107,7 @@
 ## 绩效指标
 
 - `total`：含成本累计盈亏；`gross_total`：零成本对照；`cost_drag`：两者之差。
+- 逐期净盈亏 `net` 为结算口径：含平仓手续费与滑点、**不含开仓手续费**（开仓费直接计入权益曲线与总收益 `total`）；`win_rate` / `avg_win` 等逐期指标因此不含开仓费。
 - `mdd`：逐日盯市最大回撤；`return_mdd_ratio`：收益/回撤（仅描述历史路径，不代表尾部风险）。
 - `win_rate`：盈利期数占比；`profit_factor`：总盈利/总亏损绝对值。
 - `median_entry_volume`：开仓日成交量中位数；`low_liquidity_cycles`：成交量 <100 手的期数。

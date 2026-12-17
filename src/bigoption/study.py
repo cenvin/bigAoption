@@ -13,7 +13,7 @@ from __future__ import annotations
 import csv
 import json
 import statistics
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
 from typing import Iterable
@@ -94,14 +94,8 @@ def build_folds(start_ym: str, end_ym: str, train_months: int = 12,
 
 def window_settings(settings: Settings, start_ym: str, end_ym: str) -> Settings:
     """派生某个窗口的 Settings（保持成本口径一致）。"""
-    return Settings(**{
-        **settings.__dict__,
-        "start_year": int(start_ym[:4]),
-        "end_year": int(end_ym[:4]),
-        "start_ym": start_ym,
-        "end_ym": end_ym,
-        "strategies": [],
-    })
+    return replace(settings, start_year=int(start_ym[:4]), end_year=int(end_ym[:4]),
+                   start_ym=start_ym, end_ym=end_ym, strategies=[])
 
 
 def select_strategies(results: Iterable[Result], objective: str = "return_mdd_ratio",

@@ -9,6 +9,9 @@
 ## 快速开始
 
 ```bash
+# 可选：pip 安装为命令行工具 `bigoption`（运行时仍零第三方依赖）
+pip install -e .
+
 # 重建原始数据（需可访问新浪 / 东方财富；国内网络可设置 HTTPS_PROXY）
 python3 scripts/fetch_raw_data.py
 

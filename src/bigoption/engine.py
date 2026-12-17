@@ -11,6 +11,7 @@ from . import vol
 from .costs import build_cost_model
 from .dsl import DETERMINISTIC_KINDS, resolve_legs
 from .margin import build_margin_model, policy_of
+from .positions import Position, PositionBook
 from .rules import ExitContext, build_rules
 from .model import (Leg, add_months, contract_code, contract_month, expiry_date,
                     intrinsic, next_trading_day, select_strike, strike_grid,
@@ -56,11 +57,10 @@ class Settings:
         return (self.option_multipliers or {}).get(symbol, self.option_multiplier)
 
     def with_zero_cost(self) -> "Settings":
-        return Settings(**{**self.__dict__,
-                           "fee_per_contract_per_side": 0.0,
-                           "slippage_points_per_side": 0.0,
-                           "hedge_cost_points_per_unit": 0.0,
-                           "strategies": []})
+        return replace(self, fee_per_contract_per_side=0.0,
+                       slippage_points_per_side=0.0,
+                       hedge_cost_points_per_unit=0.0,
+                       strategies=[])
 
 
 @dataclass
@@ -294,7 +294,9 @@ class Backtest:
                 y, m = ty, tm
                 continue
 
-            fills = {leg.code: px for leg, _, px in entries}
+            book = PositionBook(mult, self.cost)
+            book.open(entries, leg_volumes, od)
+            fills = book.fills
             margin = self._margin(legs, fills, spot, mult, close_expiry, spec)
 
             # 开仓时的波动率/Delta 快照（用于 IV 分位与风险敞口分析）
@@ -325,23 +327,27 @@ class Backtest:
             exit_reason = None
             exit_day = None
             mark_dates = [d for d in tdays if od <= d <= close_expiry]
+
+            def mark_price_of(p: Position, day: date) -> float:
+                """盯市价：指数腿用指数/期货收盘，期权腿用前填收盘价。"""
+                if p.leg.cp == "IDX":
+                    mark = float(index_bars[day]["close"])
+                    if fut_series:
+                        fp, _ = D.price_on(fut_series, day, "close")
+                        if fp:
+                            mark = fp
+                    return mark
+                mark_series = self.options[(product, p.leg.code)]
+                raw, _ = D.price_on(mark_series, day, s.mark_price_field)
+                return raw if raw is not None else p.open_price
+
             for d in mark_dates:
-                fl = 0.0
-                for leg, entry_price, _ in entries:
-                    if leg.cp == "IDX":
-                        mark = float(index_bars[d]["close"])
-                        if fut_series:
-                            fp, _ = D.price_on(fut_series, d, "close")
-                            if fp:
-                                mark = fp
-                    else:
-                        mark_series = self.options[(product, leg.code)]
-                        mark, _ = D.price_on(mark_series, d, s.mark_price_field)
-                        mark = mark if mark is not None else entry_price
-                    fl += (mark - entry_price) * mult * leg.side * leg.qty
+                carry_accrual = 0.0
                 if carry_cost:
-                    elapsed = (d - od).days
-                    fl -= carry_cost * min(elapsed / max((close_expiry - od).days, 1), 1.0)
+                    carry_accrual = carry_cost * min(
+                        (d - od).days / max((close_expiry - od).days, 1), 1.0)
+                fl = book.mark(lambda p: mark_price_of(p, d),
+                               carry_accrual=carry_accrual)
                 if hedge_delta:
                     mark_spot = float(index_bars[d]["close"])
                     if prev_spot is not None:
@@ -377,9 +383,10 @@ class Backtest:
             settle_day = exit_day if early_exit else close_expiry
             final_bar = index_bars[settle_day]
             settle_spot = _index_settle(final_bar, s.settle_price_mode)
-            net_this = 0.0
+            exit_prices: dict[int, float] = {}   # id(leg) -> 退出价（Leg 不可哈希，按对象身份）
             underlying_pnl = 0.0
-            for leg, entry_price, _ in entries:
+            for p in book.positions:
+                leg, entry_price = p.leg, p.open_price
                 if early_exit:
                     if leg.cp == "IDX":
                         exit_price = float(final_bar["close"])
@@ -409,14 +416,14 @@ class Backtest:
                     exit_price = raw + self.cost.exit_slip(
                         side=leg.side, qty=leg.qty,
                         volume=leg_volumes.get(leg.code), price=raw)
-                pnl = (exit_price - entry_price) * mult * leg.side * leg.qty
+                exit_prices[id(leg)] = exit_price
                 if leg.cp == "IDX":
-                    underlying_pnl += pnl
-                realized += pnl
-                net_this += pnl
-                exit_fee = self.cost.fee(leg.qty)
-                realized -= exit_fee
-                net_this -= exit_fee
+                    underlying_pnl += ((exit_price - entry_price) * mult
+                                       * leg.side * leg.qty)
+
+            net_settle = book.close_all(lambda p: exit_prices[id(p.leg)])
+            realized += net_settle
+            net_this = net_settle
 
             if carry_cost:
                 used = carry_cost * (

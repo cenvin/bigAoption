@@ -120,6 +120,6 @@ PYTHONPATH=src python3 -m bigoption experiment --file experiments/default.json
 
 - `src/bigoption/positions.py` 定义 `Position`（封装成交价、剩余张数、已实现盈亏）和 `PositionBook`（管理一个周期内的全部头寸，支持全平、部分平仓与加仓）
 - `src/bigoption/data.py` 的 `price_on()` 改用二分索引（`bisect_right`）替代逐日线性扫描，语义完全一致，性能从 O(n) 降为 O(log n)
-- `src/bigoption/engine.py` 内部状态从散落的 `(Leg, 成交价)` 元组改为 `PositionBook` 对象，保留所有原有逻辑（部分平仓、加仓、提前退出、对冲等）
+- `src/bigoption/engine.py` 内部状态从散落的 `(Leg, 成交价)` 元组改为 `PositionBook` 对象：开仓、逐日盯市（`book.mark`）与结算平仓（`book.close_all`）均由账簿管理，保留所有原有逻辑（提前退出、对冲、carry 等）；部分平仓与加仓能力由 `PositionBook` 提供供策略扩展使用
 
-验证结果：66 项测试全部通过，162 策略的 summary.csv 与 equity.csv 逐点完全相同（byte-for-byte），零性能回归。
+验证结果：76 项测试全部通过；引擎接入 `PositionBook` 后，162 策略的 summary.csv 与 equity.csv 与改动前基线逐字节一致（`diff -r`），零回归。

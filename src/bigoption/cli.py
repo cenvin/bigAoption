@@ -25,8 +25,10 @@ def _apply_model_args(settings, args) -> None:
         key, _, value = item.partition("=")
         if not key:
             raise ValueError(f"无效的 --cost-param: {item}")
-        settings.cost_model_params[key] = (
-            float(value) if value.replace(".", "", 1).isdigit() else value)
+        try:
+            settings.cost_model_params[key] = float(value)
+        except ValueError:
+            settings.cost_model_params[key] = value
 
 
 def cmd_backtest(args: argparse.Namespace) -> None:
